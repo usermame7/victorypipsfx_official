@@ -2391,6 +2391,11 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
 (function() {
   'use strict';
   
+  // Global state management
+  var currentModal = null;
+  var activeHandlers = new Map();
+  var globalEscHandler = null;
+  
   // Utility functions
   function safeParse(json) {
     try { return JSON.parse(json); } catch(e) { return null; }
@@ -2413,15 +2418,15 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       // Convert to HTTPS for security
       if (urlObj.protocol === 'http:') urlObj.protocol = 'https:';
       
-      // Handle local paths
-      if (urlObj.hostname === window.location.hostname || url.startsWith('/')) {
-        return urlObj.pathname + urlObj.search + urlObj.hash;
+      // Handle local paths and fix victorypipsfx.com references
+      if (urlObj.hostname === 'victorypipsfx.com' || urlObj.hostname === window.location.hostname || url.startsWith('/')) {
+        return window.location.origin + urlObj.pathname + urlObj.search + urlObj.hash;
       }
       
       return urlObj.toString();
     } catch(e) {
       // Fallback for relative paths
-      if (url.startsWith('/')) return url;
+      if (url.startsWith('/')) return window.location.origin + url;
       return url;
     }
   }
@@ -2447,7 +2452,42 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     return null;
   }
   
+  function cleanupModal() {
+    // Remove global escape handler
+    if (globalEscHandler) {
+      document.removeEventListener('keydown', globalEscHandler, true);
+      globalEscHandler = null;
+    }
+    
+    // Clean up any existing modal
+    if (currentModal) {
+      try {
+        currentModal.close();
+      } catch(e) {}
+      currentModal = null;
+    }
+    
+    // Remove any lingering GLightbox containers
+    var containers = document.querySelectorAll('.glightbox-container');
+    containers.forEach(function(container) {
+      if (container.parentNode) {
+        container.parentNode.removeChild(container);
+      }
+    });
+    
+    // Remove any modal backdrop overlays
+    var overlays = document.querySelectorAll('.goverlay, .glightbox-backdrop');
+    overlays.forEach(function(overlay) {
+      if (overlay.parentNode) {
+        overlay.parentNode.removeChild(overlay);
+      }
+    });
+  }
+  
   function createVideoModal(url) {
+    // Clean up any existing modal first
+    cleanupModal();
+    
     var normalizedUrl = normalizeUrl(url);
     var element;
     
@@ -2467,7 +2507,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       element = { href: normalizedUrl, type: 'video' };
     }
     
-    return GLightbox({
+    var modal = GLightbox({
       elements: [element],
       autoplayVideos: true,
       closeOnOutsideClick: true,
@@ -2481,8 +2521,14 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       width: 'auto',
       height: 'auto',
       onOpen: function() {
-        // Add ESC key listener
-        document.addEventListener('keydown', handleEscKey, true);
+        // Setup global ESC handler
+        globalEscHandler = function(e) {
+          if (e.key === 'Escape' || e.keyCode === 27) {
+            e.preventDefault();
+            cleanupModal();
+          }
+        };
+        document.addEventListener('keydown', globalEscHandler, true);
         
         // Dynamic modal sizing based on video dimensions
         setTimeout(function() {
@@ -2557,20 +2603,12 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         }, 100);
       },
       onClose: function() {
-        document.removeEventListener('keydown', handleEscKey, true);
+        cleanupModal();
       }
     });
-  }
-  
-  function handleEscKey(e) {
-    if (e.key === 'Escape' || e.keyCode === 27) {
-      e.preventDefault();
-      var openLightbox = document.querySelector('.glightbox-container');
-      if (openLightbox) {
-        var closeBtn = openLightbox.querySelector('.gclose');
-        if (closeBtn) closeBtn.click();
-      }
-    }
+    
+    currentModal = modal;
+    return modal;
   }
   
   function attachVideoHandlers() {
@@ -2588,8 +2626,8 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       // Style cursor
       trigger.style.cursor = 'pointer';
       
-      // Add click handler
-      trigger.addEventListener('click', function(e) {
+      // Create click handler
+      var clickHandler = function(e) {
         e.preventDefault();
         e.stopPropagation();
         
@@ -2598,12 +2636,16 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           modal.open();
         } catch(error) {
           console.warn('Video modal error:', error);
-          // Fallback: try to open in modal anyway
+          // Fallback
           window.open(videoUrl, '_blank');
         }
         
         return false;
-      }, { passive: false, capture: true });
+      };
+      
+      // Add click handler
+      trigger.addEventListener('click', clickHandler, { passive: false, capture: true });
+      activeHandlers.set(trigger, clickHandler);
       
       // Prevent default link behavior
       trigger.addEventListener('mousedown', function(e) {
@@ -2620,7 +2662,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       if (link.dataset.videoModalAttached) return;
       link.dataset.videoModalAttached = 'true';
       
-      link.addEventListener('click', function(e) {
+      var linkHandler = function(e) {
         if (isVideoUrl(link.href)) {
           e.preventDefault();
           e.stopPropagation();
@@ -2634,16 +2676,20 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           
           return false;
         }
-      }, { passive: false, capture: true });
+      };
+      
+      link.addEventListener('click', linkHandler, { passive: false, capture: true });
+      activeHandlers.set(link, linkHandler);
     });
   }
   
+  // Global cleanup function
+  window.vpCleanupVideoModals = cleanupModal;
+  
   // Initialize when DOM is ready
   function initializeVideoModals() {
+    cleanupModal(); // Clean slate
     attachVideoHandlers();
-    
-    // Re-attach handlers periodically in case new content is loaded
-    setInterval(attachVideoHandlers, 2000);
   }
   
   if (document.readyState === 'loading') {
@@ -2652,8 +2698,12 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     initializeVideoModals();
   }
   
-  // Also try to initialize after a short delay in case of dynamic content
-  setTimeout(initializeVideoModals, 1000);
+  // Re-initialize on page visibility change (helps with back button)
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+      setTimeout(initializeVideoModals, 500);
+    }
+  });
   
 })();
 </script>
