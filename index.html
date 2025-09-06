@@ -2706,15 +2706,40 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             shouldReinitialize = true;
           }
           
-          // Check for new nodes being added (dynamic content)
-          if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
-            for (var i = 0; i < mutation.addedNodes.length; i++) {
-              var node = mutation.addedNodes[i];
-              if (node.nodeType === Node.ELEMENT_NODE) {
-                // Check if the added node contains video elements
-                if (node.querySelector && 
-                    (node.querySelector('[data-elementor-open-lightbox="yes"]') ||
-                     node.matches('[data-elementor-open-lightbox="yes"]'))) {
+          // Check for new nodes being added (dynamic content or infinite loop clones)
+          if (mutation.type === 'childList') {
+            // Nodes being added - could be cloned slides
+            if (mutation.addedNodes.length > 0) {
+              for (var i = 0; i < mutation.addedNodes.length; i++) {
+                var node = mutation.addedNodes[i];
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                  // Check if the added node contains video elements
+                  if (node.querySelector && 
+                      (node.querySelector('[data-elementor-open-lightbox="yes"]') ||
+                       node.matches('[data-elementor-open-lightbox="yes"]'))) {
+                    shouldReinitialize = true;
+                    break;
+                  }
+                  
+                  // Also check for swiper-slide classes (cloned slides)
+                  if (node.classList && 
+                      (node.classList.contains('swiper-slide') ||
+                       node.classList.contains('e-loop-item'))) {
+                    shouldReinitialize = true;
+                    break;
+                  }
+                }
+              }
+            }
+            
+            // Nodes being removed - carousel might be reorganizing
+            if (mutation.removedNodes.length > 0) {
+              for (var j = 0; j < mutation.removedNodes.length; j++) {
+                var removedNode = mutation.removedNodes[j];
+                if (removedNode.nodeType === Node.ELEMENT_NODE &&
+                    removedNode.classList &&
+                    (removedNode.classList.contains('swiper-slide') ||
+                     removedNode.classList.contains('e-loop-item'))) {
                   shouldReinitialize = true;
                   break;
                 }
@@ -2724,11 +2749,11 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         });
         
         if (shouldReinitialize) {
-          // Debounce reinitializations
+          // Debounce reinitializations - longer delay for infinite loop resets
           clearTimeout(carousel.reinitTimeout);
           carousel.reinitTimeout = setTimeout(function() {
             attachVideoHandlers();
-          }, 100);
+          }, 200);
         }
       });
       
@@ -2751,12 +2776,37 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         var swiperElements = document.querySelectorAll('.swiper');
         swiperElements.forEach(function(element) {
           if (element.swiper) {
+            // Standard slide change events
             element.swiper.on('slideChange', function() {
               setTimeout(attachVideoHandlers, 50);
             });
             
             element.swiper.on('slideChangeTransitionEnd', function() {
+              setTimeout(attachVideoHandlers, 100);
+            });
+            
+            // Infinite loop specific events - crucial for when carousel resets
+            element.swiper.on('slideResetTransitionStart', function() {
               setTimeout(attachVideoHandlers, 50);
+            });
+            
+            element.swiper.on('slideResetTransitionEnd', function() {
+              setTimeout(attachVideoHandlers, 100);
+            });
+            
+            // Loop fix event - when swiper recreates slides for infinite loop
+            element.swiper.on('loopFix', function() {
+              setTimeout(attachVideoHandlers, 150);
+            });
+            
+            // Real index change - fires when loop resets to beginning
+            element.swiper.on('realIndexChange', function() {
+              setTimeout(attachVideoHandlers, 100);
+            });
+            
+            // Transition end - comprehensive fallback
+            element.swiper.on('transitionEnd', function() {
+              setTimeout(attachVideoHandlers, 75);
             });
           }
         });
@@ -2811,9 +2861,23 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         setTimeout(function() {
           attachVideoHandlers();
         }, 300);
+        
+        // Additional check for infinite loop transitions
+        setTimeout(function() {
+          attachVideoHandlers();
+        }, 600);
       });
     });
   }, 2000); // Wait for carousels to initialize
+  
+  // Periodic check for infinite loop edge cases
+  setInterval(function() {
+    // Check if there are video elements without handlers
+    var unhandledVideos = document.querySelectorAll('[data-elementor-open-lightbox="yes"]:not([data-video-modal-attached])');
+    if (unhandledVideos.length > 0) {
+      attachVideoHandlers();
+    }
+  }, 3000); // Check every 3 seconds
   
 })();
 </script>
