@@ -2615,13 +2615,24 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     // Handle all Elementor lightbox triggers - including those in carousel slides
     var triggers = document.querySelectorAll('[data-elementor-open-lightbox="yes"]');
     
+    // Reset ALL handlers for infinite loop scenarios - more aggressive approach
     triggers.forEach(function(trigger) {
-      // Skip if already processed
-      if (trigger.dataset.videoModalAttached) return;
-      trigger.dataset.videoModalAttached = 'true';
-      
+      // Remove existing handler if it exists
+      if (trigger.dataset.videoModalAttached && activeHandlers.has(trigger)) {
+        var oldHandler = activeHandlers.get(trigger);
+        trigger.removeEventListener('click', oldHandler, { capture: true });
+        activeHandlers.delete(trigger);
+        trigger.dataset.videoModalAttached = '';
+      }
+    });
+    
+    triggers.forEach(function(trigger) {
+      // Always reattach handlers (don't skip already processed)
       var videoUrl = getVideoUrlFromElement(trigger);
       if (!isVideoUrl(videoUrl)) return;
+      
+      // Mark as processed
+      trigger.dataset.videoModalAttached = 'true';
       
       // Style cursor
       trigger.style.cursor = 'pointer';
@@ -2658,8 +2669,18 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     // Also handle direct video links
     var videoLinks = document.querySelectorAll('a[href*=".mp4"], a[href*=".webm"], a[href*=".mov"], a[href*="youtube.com"], a[href*="youtu.be"], a[href*="vimeo.com"]');
     
+    // Reset direct video link handlers too
     videoLinks.forEach(function(link) {
-      if (link.dataset.videoModalAttached) return;
+      if (link.dataset.videoModalAttached && activeHandlers.has(link)) {
+        var oldHandler = activeHandlers.get(link);
+        link.removeEventListener('click', oldHandler, { capture: true });
+        activeHandlers.delete(link);
+        link.dataset.videoModalAttached = '';
+      }
+    });
+    
+    videoLinks.forEach(function(link) {
+      // Always reattach handlers
       link.dataset.videoModalAttached = 'true';
       
       var linkHandler = function(e) {
@@ -2872,12 +2893,39 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   
   // Periodic check for infinite loop edge cases
   setInterval(function() {
-    // Check if there are video elements without handlers
-    var unhandledVideos = document.querySelectorAll('[data-elementor-open-lightbox="yes"]:not([data-video-modal-attached])');
-    if (unhandledVideos.length > 0) {
+    // Check if there are video elements without handlers OR with broken handlers
+    var allVideos = document.querySelectorAll('[data-elementor-open-lightbox="yes"]');
+    var needsReattachment = false;
+    
+    allVideos.forEach(function(video) {
+      // Check if handler is missing or element seems to be cloned/broken
+      if (!video.dataset.videoModalAttached || !activeHandlers.has(video)) {
+        needsReattachment = true;
+      }
+    });
+    
+    if (needsReattachment) {
       attachVideoHandlers();
     }
-  }, 3000); // Check every 3 seconds
+  }, 2000); // Check every 2 seconds for more responsive fixes
+  
+  // Also add a specific carousel loop detection
+  var lastActiveSlideIndex = -1;
+  setInterval(function() {
+    var activeSlides = document.querySelectorAll('.swiper-slide-active, .swiper-slide-duplicate-active');
+    if (activeSlides.length > 0) {
+      var currentIndex = Array.from(activeSlides[0].parentNode.children).indexOf(activeSlides[0]);
+      
+      // If we detect a sudden jump (likely infinite loop reset)
+      if (lastActiveSlideIndex !== -1 && Math.abs(currentIndex - lastActiveSlideIndex) > 2) {
+        setTimeout(function() {
+          attachVideoHandlers();
+        }, 100);
+      }
+      
+      lastActiveSlideIndex = currentIndex;
+    }
+  }, 500); // Quick carousel state checking
   
 })();
 </script>
