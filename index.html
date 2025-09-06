@@ -298,6 +298,145 @@ input:focus, textarea:focus, select:focus {
   transform: scale(1.02);
   box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
+
+/* ============= TYPING EFFECTS SYSTEM ============= */
+
+/* Typing cursor */
+.typing-cursor {
+  display: inline-block;
+  animation: blink 1s infinite;
+  font-weight: normal;
+  color: #3AEDB8;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Hero text preparation - initially invisible */
+#hero-text {
+  position: relative;
+}
+
+#hero-text span {
+  opacity: 0;
+  display: inline-block;
+  transform: translateY(10px);
+}
+
+#hero-text span.typed {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+/* Special emphasis for "FOR FREE" */
+.hero-emphasis.emphasized {
+  animation: emphasizeText 1.5s ease-out;
+  color: #3AEDB8 !important;
+  text-shadow: 0 0 10px rgba(58, 237, 184, 0.5);
+}
+
+@keyframes emphasizeText {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.1); text-shadow: 0 0 20px rgba(58, 237, 184, 0.8); }
+  100% { transform: scale(1); text-shadow: 0 0 10px rgba(58, 237, 184, 0.5); }
+}
+
+/* Testimonial typing setup */
+.testimonial-text {
+  opacity: 0;
+}
+
+.testimonial-text.typing-active {
+  opacity: 1;
+}
+
+/* Section header typing effects */
+.scroll-type-trigger {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.scroll-type-trigger.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============= ENHANCED BUTTON ANIMATIONS ============= */
+
+/* Subtle, tasteful shake animation */
+@keyframes subtleShake {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(-1px) translateY(-0.5px); }
+  50% { transform: translateX(1px) translateY(0.5px); }
+  75% { transform: translateX(-0.5px) translateY(-0.3px); }
+}
+
+/* Quick hover shake */
+@keyframes quickShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-1.5px); }
+  40% { transform: translateX(1.5px); }
+  60% { transform: translateX(-1px); }
+  80% { transform: translateX(1px); }
+}
+
+/* Button animations - independent timing */
+.elementor-button {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.elementor-button.auto-shake {
+  animation: subtleShake 0.8s ease-in-out;
+}
+
+.elementor-button:hover {
+  animation: quickShake 0.3s ease-in-out, bounce 0.4s ease-out;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Reduced motion support - critical for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor {
+    animation: none;
+    opacity: 1;
+  }
+  
+  .elementor-button.auto-shake,
+  .elementor-button:hover {
+    animation: none;
+  }
+  
+  .hero-emphasis.emphasized {
+    animation: none;
+    color: #3AEDB8 !important;
+  }
+  
+  #hero-text span,
+  .testimonial-text,
+  .scroll-type-trigger {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Performance optimizations to prevent layout shift */
+.no-layout-shift {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+/* Ensure text doesn't jump during typing */
+#hero-text, .testimonial-text {
+  min-height: 1.2em;
+  line-height: 1.2;
+}
 </style>
 
 <!-- Continue with existing GLightbox video styles -->
@@ -546,7 +685,13 @@ input:focus, textarea:focus, select:focus {
 </svg>          </div>
                                 <div class="elementor-element elementor-element-7e9cd56 elementor-widget__width-initial banner-h1 elementor-widget-mobile__width-inherit elementor-invisible elementor-widget elementor-widget-heading" data-id="7e9cd56" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeIn&quot;,&quot;_animation_mobile&quot;:&quot;none&quot;}" data-widget_type="heading.default">
                                 <div class="elementor-widget-container">
-                                        <h1 class="elementor-heading-title elementor-size-default"><span class="bold-heading">Trading</span> <span class="clr-heading">Ideas</span> and  <span class="clr-heading">Analysis</span> from a Team of Professional Traders  <span class="clr-heading">FOR FREE</span></h1>                          </div>
+                                        <h1 class="elementor-heading-title elementor-size-default" id="hero-text">
+                                            <span class="bold-heading">Trading</span> 
+                                            <span class="clr-heading">Ideas</span> and 
+                                            <span class="clr-heading">Analysis</span> from a Team of Professional Traders 
+                                            <span class="clr-heading hero-emphasis" id="for-free-text">FOR FREE</span>
+                                            <span class="typing-cursor" id="hero-cursor">|</span>
+                                        </h1>                          </div>
                                 </div>
                 <div class="elementor-element elementor-element-571479e e-con-full e-flex e-con e-child" data-id="571479e" data-element_type="container">
                 <div class="elementor-element elementor-element-7a30aea e-con-full elementor-hidden-mobile e-flex e-con e-child" data-id="7a30aea" data-element_type="container">
@@ -3104,100 +3249,281 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
 })();
 </script>
 
-<!-- Random Button Shake Animation System -->
+<!-- Enhanced Animation System with Typing Effects -->
 <script>
-// Random button shake animation system
-function initButtonAnimations() {
-  const buttons = document.querySelectorAll('.elementor-button');
+(function() {
+  'use strict';
   
-  buttons.forEach((button, index) => {
-    // Each button gets a unique random interval between 5-9 seconds
-    const randomInterval = (Math.random() * 4000) + 5000; // 5-9 seconds
-    const randomDelay = index * 500; // Stagger initial delays
-    
-    // Set initial delay so they don't all start at once
-    setTimeout(() => {
-      setInterval(() => {
-        // Only animate if button is visible on screen
-        const rect = button.getBoundingClientRect();
-        const isVisible = rect.top >= 0 && rect.left >= 0 && 
-                         rect.bottom <= window.innerHeight && 
-                         rect.right <= window.innerWidth;
-        
-        if (isVisible && !button.matches(':hover')) {
-          button.classList.add('auto-shake');
-          
-          // Remove the class after animation completes
-          setTimeout(() => {
-            button.classList.remove('auto-shake');
-          }, 600);
-        }
-      }, randomInterval);
-    }, randomDelay);
-  });
-}
-
-// Performance optimization - preload critical resources
-function optimizePerformance() {
-  // Preload critical fonts
-  const fontPreloads = [
-    '/wp-content/uploads/elementor/google-fonts/css/manrope.css',
-    '/wp-content/uploads/elementor/google-fonts/css/publicsans.css'
-  ];
+  // Check for reduced motion preference
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   
-  fontPreloads.forEach(href => {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'style';
-    link.href = href;
-    document.head.appendChild(link);
-  });
+  // ============= TYPING EFFECTS SYSTEM =============
   
-  // Defer non-critical JavaScript
-  const nonCriticalScripts = document.querySelectorAll('script:not([async]):not([defer])');
-  nonCriticalScripts.forEach(script => {
-    if (!script.src.includes('jquery') && !script.src.includes('critical')) {
-      script.defer = true;
+  function typeText(element, text, speed = 50, callback = null) {
+    if (prefersReducedMotion) {
+      element.textContent = text;
+      if (callback) callback();
+      return;
     }
-  });
-}
-
-// Enhanced accessibility
-function enhanceAccessibility() {
-  // Add keyboard navigation support for custom elements
-  document.querySelectorAll('.elementor-button').forEach(button => {
-    button.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        button.click();
+    
+    let i = 0;
+    element.textContent = '';
+    
+    function typeWriter() {
+      if (i < text.length) {
+        element.textContent += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, speed + Math.random() * 20); // Natural variation
+      } else if (callback) {
+        callback();
+      }
+    }
+    typeWriter();
+  }
+  
+  // Hero text typing effect
+  function initHeroTyping() {
+    const heroText = document.getElementById('hero-text');
+    const forFreeText = document.getElementById('for-free-text');
+    const cursor = document.getElementById('hero-cursor');
+    
+    if (!heroText || prefersReducedMotion) {
+      if (heroText) {
+        heroText.querySelectorAll('span').forEach(span => span.classList.add('typed'));
+        if (forFreeText) forFreeText.classList.add('emphasized');
+      }
+      return;
+    }
+    
+    const spans = heroText.querySelectorAll('span:not(.typing-cursor)');
+    let currentSpan = 0;
+    
+    function typeNextSpan() {
+      if (currentSpan < spans.length) {
+        const span = spans[currentSpan];
+        const text = span.textContent.trim();
+        
+        span.classList.add('typed');
+        
+        // Special handling for "FOR FREE"
+        if (span.id === 'for-free-text') {
+          setTimeout(() => {
+            span.classList.add('emphasized');
+            cursor.style.display = 'none';
+          }, 300);
+        } else {
+          setTimeout(typeNextSpan, 400 + Math.random() * 200);
+        }
+        
+        currentSpan++;
+      }
+    }
+    
+    // Start typing after a brief delay
+    setTimeout(typeNextSpan, 800);
+  }
+  
+  // Testimonial typing effects
+  function initTestimonialTyping() {
+    const testimonials = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container');
+    
+    testimonials.forEach((testimonial, index) => {
+      const text = testimonial.textContent.trim();
+      if (text.startsWith('"') && text.length > 20) { // Likely a testimonial
+        testimonial.classList.add('testimonial-text');
+        
+        if (!prefersReducedMotion) {
+          // Stagger testimonial animations
+          setTimeout(() => {
+            testimonial.classList.add('typing-active');
+            typeText(testimonial, text, 30);
+          }, 2000 + (index * 800));
+        } else {
+          testimonial.classList.add('typing-active');
+        }
       }
     });
+  }
+  
+  // Scroll-triggered typing for section headers
+  function initScrollTyping() {
+    const headers = document.querySelectorAll('h2.elementor-heading-title, h3.elementor-heading-title');
+    
+    headers.forEach(header => {
+      header.classList.add('scroll-type-trigger');
+    });
+    
+    if (!prefersReducedMotion) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !entry.target.classList.contains('in-view')) {
+            entry.target.classList.add('in-view');
+            
+            // Add typing effect for major headers
+            const text = entry.target.textContent.trim();
+            if (text.length < 50) { // Only for shorter headers
+              setTimeout(() => {
+                typeText(entry.target, text, 60);
+              }, 200);
+            }
+          }
+        });
+      }, { threshold: 0.3 });
+      
+      headers.forEach(header => observer.observe(header));
+    } else {
+      headers.forEach(header => header.classList.add('in-view'));
+    }
+  }
+  
+  // ============= ENHANCED BUTTON ANIMATIONS =============
+  
+  function initButtonAnimations() {
+    const buttons = document.querySelectorAll('.elementor-button');
+    
+    if (prefersReducedMotion) return;
+    
+    buttons.forEach((button, index) => {
+      // Each button gets independent timing (~7 seconds average)
+      const randomInterval = (Math.random() * 4000) + 5000; // 5-9 seconds
+      const randomDelay = index * 300; // Stagger initial starts
+      
+      setTimeout(() => {
+        setInterval(() => {
+          // Only animate visible buttons that aren't being hovered
+          const rect = button.getBoundingClientRect();
+          const isVisible = rect.top >= 0 && rect.left >= 0 && 
+                           rect.bottom <= window.innerHeight && 
+                           rect.right <= window.innerWidth;
+          
+          if (isVisible && !button.matches(':hover') && !button.matches(':focus')) {
+            button.classList.add('auto-shake');
+            
+            // Remove after animation completes
+            setTimeout(() => {
+              button.classList.remove('auto-shake');
+            }, 800);
+          }
+        }, randomInterval);
+      }, randomDelay);
+    });
+  }
+  
+  // ============= VIDEO POPUP ERROR HANDLING =============
+  
+  function enhanceVideoPopups() {
+    const videoLinks = document.querySelectorAll('[data-elementor-open-lightbox="yes"]');
+    
+    videoLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        const videoUrl = this.dataset.elementorLightbox || '';
+        
+        try {
+          if (!videoUrl || videoUrl === '') {
+            console.warn('Video URL missing for element:', this);
+            e.preventDefault();
+            return false;
+          }
+          
+          // Log successful video attempts for debugging
+          console.log('Opening video popup:', videoUrl);
+          
+        } catch (error) {
+          console.error('Video popup error:', error);
+          e.preventDefault();
+          return false;
+        }
+      });
+    });
+  }
+  
+  // ============= PERFORMANCE OPTIMIZATIONS =============
+  
+  function optimizePerformance() {
+    // Preload critical fonts
+    const fontPreloads = [
+      '/wp-content/uploads/elementor/google-fonts/css/manrope.css',
+      '/wp-content/uploads/elementor/google-fonts/css/publicsans.css'
+    ];
+    
+    fontPreloads.forEach(href => {
+      if (document.head) {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'style';
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    });
+    
+    // Add layout shift prevention classes
+    document.querySelectorAll('.elementor-button, .testimonial-text, #hero-text')
+      .forEach(el => el.classList.add('no-layout-shift'));
+  }
+  
+  // ============= ACCESSIBILITY ENHANCEMENTS =============
+  
+  function enhanceAccessibility() {
+    // Keyboard navigation for buttons
+    document.querySelectorAll('.elementor-button').forEach(button => {
+      button.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          button.click();
+        }
+      });
+      
+      // Improve screen reader support
+      if (button.href && (button.href.includes('telegram') || button.href.includes('t.me'))) {
+        const text = button.textContent.trim();
+        if (!button.getAttribute('aria-label')) {
+          button.setAttribute('aria-label', `${text} - Opens in Telegram app`);
+        }
+      }
+    });
+    
+    // Provide screen reader announcements for typing effects
+    if (!prefersReducedMotion) {
+      const heroText = document.getElementById('hero-text');
+      if (heroText) {
+        heroText.setAttribute('aria-live', 'polite');
+        heroText.setAttribute('aria-atomic', 'true');
+      }
+    }
+  }
+  
+  // ============= INITIALIZATION =============
+  
+  function initializeAll() {
+    optimizePerformance();
+    enhanceVideoPopups();
+    enhanceAccessibility();
+    
+    // Initialize animations with proper timing
+    setTimeout(() => {
+      initHeroTyping();
+      initTestimonialTyping();
+      initScrollTyping();
+      initButtonAnimations();
+    }, 100);
+  }
+  
+  // Start when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeAll);
+  } else {
+    initializeAll();
+  }
+  
+  // Reinitialize on page load for dynamic content
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      initButtonAnimations();
+      enhanceVideoPopups();
+    }, 1000);
   });
   
-  // Improve screen reader support
-  document.querySelectorAll('.elementor-button[href*="telegram"], .elementor-button[href*="t.me"]').forEach(button => {
-    if (!button.getAttribute('aria-label')) {
-      const text = button.textContent.trim();
-      button.setAttribute('aria-label', `${text} - Opens in Telegram`);
-    }
-  });
-}
-
-// Initialize everything when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-  // Small delay to ensure all elements are loaded
-  setTimeout(() => {
-    initButtonAnimations();
-    optimizePerformance();
-    enhanceAccessibility();
-  }, 1000);
-});
-
-// Re-initialize animations after dynamic content loads
-window.addEventListener('load', function() {
-  // Reinitialize for any dynamically loaded content
-  setTimeout(initButtonAnimations, 2000);
-});
+})();
 </script>
 
 </body>
