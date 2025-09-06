@@ -1,0 +1,109 @@
+0) Change log
+
+Create/maintain a short CHANGELOG.md at the project root.
+
+For every update, append a dated bullet list of what changed (e.g., “Fixed logo home link”, “Removed invalid Telegram VIP link”, “Added typing effect on hero text”, etc.).
+
+1) Navigation & bad links (cleanup)
+
+Remove the invalid Telegram link VictoryPipsFXVIP everywhere it was added.
+
+Ensure the top-left site logo always returns to the home/landing page (no VIP link hijacks; no JS rewrite).
+
+Verify all buttons/links on the site resolve to valid destinations (no 404s, no empty href="#" unless intentionally handled).
+
+2) Video popup behavior (stability)
+
+Confirm that after playing one video, users can click and play another video without refreshing the page.
+
+If any video item has a broken URL, fail gracefully (do not block subsequent clicks); log the filename in the console and continue.
+
+3) Button animations (CTA: “Join Free Channel”, “Join VIP Channel”, “Get 12 Months Special Promo Now”)
+
+All these buttons should:
+
+Subtly shake automatically on independent intervals (~every 7 seconds on average). Do not sync them.
+
+Shake on hover as well (a quicker version).
+
+Make the shake small and tasteful (no layout shift / CLS).
+
+Respect prefers-reduced-motion: reduce → disable the animation for users who prefer minimal motion.
+
+4) Typing effects (hero + testimonials + section headers)
+
+Hero text (landing page, main headline):
+
+Text: “Trading ideas and analysis from a team of professional traders for free”
+
+Apply a typing effect on page load:
+
+Natural cadence; not too slow.
+
+When it reaches “for free”, add a special emphasis effect: e.g., brief blink/pulse or highlight emphasize. Make it polished, not flashy.
+
+Ensure the typing does not push surrounding layout (no content jump / CLS). Pre-reserve space or overlay the cursor.
+
+Testimonials near the top (Timothy Smith, Maria):
+
+Apply the same typing effect to each testimonial copy.
+
+Stagger slightly so they don’t finish at the same time.
+
+Other major text blocks as the user scrolls down:
+
+As sections enter the viewport, reveal copy with a typing-style entrance (not too slow). Use intersection-based triggering (once per section).
+
+Respect prefers-reduced-motion (fallback to a simple fade-in for those users).
+
+Accessibility & UX:
+
+Provide a visible reading cursor/caret during typing that doesn’t blink too aggressively (aim ~0.7–1.0s).
+
+Ensure screen readers are not forced to “re-read” as letters appear; consider announcing the full text or using aria-live="polite" appropriately so AT users aren’t spammed.
+
+On mobile, confirm the effect length feels crisp (<2s hero; testimonials ~1–1.5s each).
+
+5) Performance requirements
+
+Implement animations so they do not cause layout shift (no CLS).
+
+Use GPU-friendly transforms/opacity when possible.
+
+Lazy-load heavy media (images/video posters) and defer non-critical scripts.
+
+Keep total JavaScript overhead minimal; avoid large deps just for effects.
+
+Confirm Lighthouse/Web Vitals don’t regress meaningfully (LCP/CLS/INP acceptable for a static marketing page).
+
+6) QA / acceptance criteria
+
+Hero typing runs once per page load, ends with tasteful emphasis on “for free”.
+
+Testimonials type in, staggered; no overlap glitches; looks good on mobile and desktop.
+
+Scroll-in typing triggers once per section; respects reduced-motion settings.
+
+All CTA buttons shake independently about every 7s and on hover; no simultaneous “mirror” shakes.
+
+Logo always returns to home; no stray VIP redirections.
+
+No broken links or console errors; if a video fails, the rest still work.
+
+Provide a short CHANGELOG.md entry summarizing all edits.
+
+7) After you finish
+
+Reply with:
+
+A one-paragraph summary of what you changed.
+
+Any links you fixed (old → new).
+
+Any assets you optimized or lazy-loaded.
+
+A note confirming reduced-motion is respected.
+
+Any additional enhancement suggestions you recommend next (e.g., subtle parallax for hero background, improved CTA focus states, or micro-interactions on cards).
+
+Use your judgment for tasteful motion, but keep it clean, responsive, and performant. If a choice risks performance or accessibility, take the safer route and note the trade-off in the changelog.
