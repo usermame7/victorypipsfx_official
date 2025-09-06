@@ -111,7 +111,7 @@ window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16
 
 <!-- Enhanced Video Modal Styles -->
 <style>
-/* GLightbox base overrides for better video display */
+/* GLightbox base overrides for dynamic video display */
 .glightbox-container .gslide-description,
 .glightbox-clean .gdesc-inner,
 .glightbox-clean .gdesc { 
@@ -122,11 +122,17 @@ window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16
 }
 
 .glightbox-container .gslide { 
-  grid-template-columns: 1fr !important; 
+  grid-template-columns: 1fr !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
 }
 
 .glightbox-clean .gslide-inner-content { 
-  padding: 0 !important; 
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
 }
 
 /* Dark background overlay */
@@ -135,41 +141,65 @@ window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16
   backdrop-filter: blur(8px);
 }
 
-/* Video wrapper for portrait videos */
+/* Remove GLightbox default constraints */
+.glightbox-container .gslide-inner-content,
+.glightbox-container .ginner-container,
+.glightbox-container .gslide-media {
+  max-width: none !important;
+  max-height: none !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Video wrapper - dynamic sizing based on content */
 .vp-video-wrapper { 
   display: flex; 
   align-items: center; 
   justify-content: center; 
-  width: 100%;
-  height: 100%;
-  min-height: 80vh;
+  width: fit-content;
+  height: fit-content;
+  min-width: 320px;
+  max-width: 95vw;
+  max-height: 95vh;
+  margin: 0 auto;
 }
 
-/* Portrait video styling - fill height, maintain aspect ratio */
+/* Dynamic video sizing - portrait and landscape support */
 .vp-video-wrapper video {
   display: block;
-  margin: 0 auto;
   width: auto;
   height: auto;
-  max-height: 95vh;
-  max-width: 95vw;
   background: #000;
   border-radius: 8px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  
+  /* Dynamic sizing based on aspect ratio */
+  max-width: 95vw;
+  max-height: 95vh;
+  
+  /* For portrait videos, prioritize height */
+  min-width: 280px;
+  object-fit: contain;
 }
 
-/* For very tall portrait videos */
-.vp-video-wrapper video[style*="aspect-ratio"] {
-  max-height: 90vh;
+/* Portrait video specific adjustments */
+@media (orientation: portrait) {
+  .vp-video-wrapper video {
+    max-width: 90vw;
+    max-height: 85vh;
+  }
 }
 
-/* Center & align media area */
+/* Center & align media area with flexible dimensions */
 .glightbox-container .gslide-media {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   margin: 0 !important;
   padding: 20px !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 50vh !important;
 }
 
 /* Close button styling */
@@ -196,10 +226,49 @@ window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16
   transform: scale(1.1);
 }
 
+/* Additional GLightbox container overrides for dynamic sizing */
+.glightbox-container {
+  --glightbox-container-width: auto !important;
+  --glightbox-container-height: auto !important;
+}
+
+.glightbox-container .gcontainer {
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.glightbox-container .gslide,
+.glightbox-container .gslide-inner,
+.glightbox-container .ginner-container {
+  position: relative !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  flex: none !important;
+}
+
+/* Ensure video wrapper adjusts properly */
+.vp-video-wrapper {
+  position: relative;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+}
+
 /* Mobile responsive adjustments */
 @media (max-width: 768px) {
+  .vp-video-wrapper {
+    min-width: 280px;
+    max-width: 95vw;
+    max-height: 85vh;
+  }
+  
   .vp-video-wrapper video { 
-    max-height: 90vh; 
+    min-width: 280px;
+    max-height: 85vh; 
     max-width: 95vw; 
   }
   
@@ -212,6 +281,14 @@ window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/16
     right: 10px;
     width: 40px;
     height: 40px;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .vp-video-wrapper video {
+    max-height: 90vh;
+    max-width: 90vw;
   }
 }
 
@@ -2401,13 +2478,18 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       dragToleranceY: 100,
       preload: true,
       oneSlidePerOpen: true,
+      width: 'auto',
+      height: 'auto',
       onOpen: function() {
         // Add ESC key listener
         document.addEventListener('keydown', handleEscKey, true);
         
-        // Ensure no download option for video elements
+        // Dynamic modal sizing based on video dimensions
         setTimeout(function() {
           var videos = document.querySelectorAll('.glightbox-container video');
+          var container = document.querySelector('.glightbox-container .gslide');
+          var wrapper = document.querySelector('.vp-video-wrapper');
+          
           videos.forEach(function(video) {
             video.setAttribute('controlslist', 'nodownload nofullscreen');
             video.setAttribute('disablepictureinpicture', '');
@@ -2417,6 +2499,60 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
               e.preventDefault();
               return false;
             });
+            
+            // Dynamic sizing when video metadata loads
+            video.addEventListener('loadedmetadata', function() {
+              var videoAspectRatio = video.videoWidth / video.videoHeight;
+              var viewportWidth = window.innerWidth;
+              var viewportHeight = window.innerHeight;
+              
+              // Calculate optimal size while respecting viewport constraints
+              var maxWidth = viewportWidth * 0.95;
+              var maxHeight = viewportHeight * 0.95;
+              
+              var targetWidth, targetHeight;
+              
+              if (videoAspectRatio > 1) {
+                // Landscape video
+                targetWidth = Math.min(video.videoWidth, maxWidth);
+                targetHeight = targetWidth / videoAspectRatio;
+                
+                if (targetHeight > maxHeight) {
+                  targetHeight = maxHeight;
+                  targetWidth = targetHeight * videoAspectRatio;
+                }
+              } else {
+                // Portrait video - prioritize height
+                targetHeight = Math.min(video.videoHeight, maxHeight);
+                targetWidth = targetHeight * videoAspectRatio;
+                
+                if (targetWidth > maxWidth) {
+                  targetWidth = maxWidth;
+                  targetHeight = targetWidth / videoAspectRatio;
+                }
+              }
+              
+              // Apply dimensions
+              video.style.width = targetWidth + 'px';
+              video.style.height = targetHeight + 'px';
+              video.style.maxWidth = 'none';
+              video.style.maxHeight = 'none';
+              
+              if (wrapper) {
+                wrapper.style.width = targetWidth + 'px';
+                wrapper.style.height = targetHeight + 'px';
+              }
+              
+              if (container) {
+                container.style.width = 'auto';
+                container.style.height = 'auto';
+              }
+            });
+            
+            // Trigger if metadata already loaded
+            if (video.readyState >= 1) {
+              video.dispatchEvent(new Event('loadedmetadata'));
+            }
           });
         }, 100);
       },
