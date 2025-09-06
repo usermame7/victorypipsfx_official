@@ -2612,7 +2612,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   }
   
   function attachVideoHandlers() {
-    // Handle all Elementor lightbox triggers
+    // Handle all Elementor lightbox triggers - including those in carousel slides
     var triggers = document.querySelectorAll('[data-elementor-open-lightbox="yes"]');
     
     triggers.forEach(function(trigger) {
@@ -2682,6 +2682,97 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       activeHandlers.set(link, linkHandler);
     });
   }
+
+  // Carousel-aware video handler initialization
+  function initializeCarouselVideoHandlers() {
+    // Set up observers for carousel slide changes
+    var carousels = document.querySelectorAll('.swiper, .owl-carousel, .elementor-loop-container');
+    
+    carousels.forEach(function(carousel) {
+      // Skip if already observing
+      if (carousel.dataset.videoObserverAttached) return;
+      carousel.dataset.videoObserverAttached = 'true';
+      
+      // Use MutationObserver to detect when carousel slides change
+      var observer = new MutationObserver(function(mutations) {
+        var shouldReinitialize = false;
+        
+        mutations.forEach(function(mutation) {
+          // Check for class changes that indicate slide transitions
+          if (mutation.type === 'attributes' && 
+              (mutation.attributeName === 'class' || 
+               mutation.attributeName === 'style' ||
+               mutation.attributeName === 'transform')) {
+            shouldReinitialize = true;
+          }
+          
+          // Check for new nodes being added (dynamic content)
+          if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+            for (var i = 0; i < mutation.addedNodes.length; i++) {
+              var node = mutation.addedNodes[i];
+              if (node.nodeType === Node.ELEMENT_NODE) {
+                // Check if the added node contains video elements
+                if (node.querySelector && 
+                    (node.querySelector('[data-elementor-open-lightbox="yes"]') ||
+                     node.matches('[data-elementor-open-lightbox="yes"]'))) {
+                  shouldReinitialize = true;
+                  break;
+                }
+              }
+            }
+          }
+        });
+        
+        if (shouldReinitialize) {
+          // Debounce reinitializations
+          clearTimeout(carousel.reinitTimeout);
+          carousel.reinitTimeout = setTimeout(function() {
+            attachVideoHandlers();
+          }, 100);
+        }
+      });
+      
+      // Observe the carousel for changes
+      observer.observe(carousel, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'transform']
+      });
+      
+      // Store observer reference for cleanup
+      carousel.videoObserver = observer;
+    });
+    
+    // Also listen for Swiper events if available
+    setTimeout(function() {
+      if (window.Swiper) {
+        // Find all swiper instances and attach event listeners
+        var swiperElements = document.querySelectorAll('.swiper');
+        swiperElements.forEach(function(element) {
+          if (element.swiper) {
+            element.swiper.on('slideChange', function() {
+              setTimeout(attachVideoHandlers, 50);
+            });
+            
+            element.swiper.on('slideChangeTransitionEnd', function() {
+              setTimeout(attachVideoHandlers, 50);
+            });
+          }
+        });
+      }
+    }, 1000);
+    
+    // Listen for Owl Carousel events if available
+    setTimeout(function() {
+      if (window.jQuery && window.jQuery.fn.owlCarousel) {
+        var $carousels = window.jQuery('.owl-carousel');
+        $carousels.on('changed.owl.carousel', function() {
+          setTimeout(attachVideoHandlers, 50);
+        });
+      }
+    }, 1000);
+  }
   
   // Global cleanup function
   window.vpCleanupVideoModals = cleanupModal;
@@ -2690,6 +2781,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   function initializeVideoModals() {
     cleanupModal(); // Clean slate
     attachVideoHandlers();
+    initializeCarouselVideoHandlers(); // Add carousel support
   }
   
   if (document.readyState === 'loading') {
@@ -2704,6 +2796,24 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       setTimeout(initializeVideoModals, 500);
     }
   });
+  
+  // Additional carousel navigation listeners
+  setTimeout(function() {
+    // Listen for clicks on carousel navigation buttons
+    var navButtons = document.querySelectorAll('.elementor-swiper-button, .owl-nav button, .swiper-button-next, .swiper-button-prev, .testi-pointer');
+    
+    navButtons.forEach(function(button) {
+      if (button.dataset.videoNavListenerAttached) return;
+      button.dataset.videoNavListenerAttached = 'true';
+      
+      button.addEventListener('click', function() {
+        // Wait for carousel transition to complete
+        setTimeout(function() {
+          attachVideoHandlers();
+        }, 300);
+      });
+    });
+  }, 2000); // Wait for carousels to initialize
   
 })();
 </script>
