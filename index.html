@@ -822,7 +822,7 @@ a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
                                             <span class="bold-heading">Trading</span> 
                                             <span class="clr-heading">Ideas</span> and 
                                             <span class="clr-heading">Analysis</span> from a Team of Professional Traders 
-                                            <span class="clr-heading hero-emphasis for-free-glow" id="for-free-text">FOR FREE</span>
+                                            <span class="clr-heading hero-emphasis" id="for-free-text"></span>
                                             <span class="typing-cursor" id="hero-cursor">|</span>
                                         </h1>                          </div>
                                 </div>
@@ -3440,33 +3440,52 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     }
   }
   
-  // Force FOR FREE glow effect - direct approach
-  function forceForFreeGlow() {
+  // Typing effect for "FOR FREE" with pulsing glow
+  function typeForFreeWithGlow() {
     const forFreeElement = document.getElementById('for-free-text');
-    if (forFreeElement) {
-      console.log('✨ FORCING FOR FREE GLOW!');
-      
-      // Force apply the glow class and additional inline styles
-      forFreeElement.classList.add('for-free-glow');
-      forFreeElement.style.cssText = `
-        color: #3AEDB8 !important;
-        font-weight: bold !important;
-        text-shadow: 
-          0 0 10px #3AEDB8,
-          0 0 20px #3AEDB8,
-          0 0 30px #3AEDB8,
-          0 0 40px #3AEDB8,
-          0 0 60px #3AEDB8,
-          0 0 80px #3AEDB8 !important;
-        animation: spectacularGlow 1.5s ease-in-out infinite alternate !important;
-        transform: scale(1.1) !important;
-        display: inline-block !important;
-      `;
-      
-      console.log('✨ FOR FREE GLOW APPLIED WITH FORCE!');
-    } else {
+    if (!forFreeElement) {
       console.log('❌ FOR FREE ELEMENT NOT FOUND');
+      return;
     }
+    
+    const text = "FOR FREE";
+    let i = 0;
+    
+    console.log('🔥 STARTING FOR FREE TYPING EFFECT...');
+    
+    function typeCharacter() {
+      if (i < text.length) {
+        forFreeElement.textContent += text.charAt(i);
+        i++;
+        setTimeout(typeCharacter, 120); // 120ms per character for dramatic effect
+      } else {
+        // Typing complete - now apply the pulsing glow effect
+        console.log('✨ FOR FREE TYPING COMPLETE - APPLYING PULSING GLOW!');
+        
+        forFreeElement.classList.add('for-free-glow');
+        forFreeElement.style.cssText = `
+          color: #3AEDB8 !important;
+          font-weight: bold !important;
+          text-shadow: 
+            0 0 10px #3AEDB8,
+            0 0 20px #3AEDB8,
+            0 0 30px #3AEDB8,
+            0 0 40px #3AEDB8,
+            0 0 60px #3AEDB8,
+            0 0 80px #3AEDB8 !important;
+          animation: spectacularGlow 1.5s ease-in-out infinite alternate !important;
+          transform: scale(1.1) !important;
+          display: inline-block !important;
+        `;
+        
+        console.log('✨ PULSING GLOW EFFECT ACTIVATED!');
+      }
+    }
+    
+    // Start typing after a delay
+    setTimeout(() => {
+      typeCharacter();
+    }, 2000); // Start after 2 seconds
   }
 
   // Very fast typing for both specific testimonial texts
@@ -3773,8 +3792,8 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       initSpecificTestimonialTyping();
       initButtonAnimations();
       
-      // Force FOR FREE glow effect
-      forceForFreeGlow();
+      // Start FOR FREE typing effect with glow
+      typeForFreeWithGlow();
     }, 100);
   }
   
