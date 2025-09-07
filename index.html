@@ -3332,45 +3332,63 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     }
   }
   
-  // Very fast typing for specific testimonials only
+  // Very fast typing for specific testimonial text
   function initSpecificTestimonialTyping() {
-    // Target the two specific testimonial texts with more flexible matching
-    const targetTexts = [
-      "VictoryPips Fx signals channel has completely transformed my trading experience",
-      "Amazing channel! Within 3 months I have walked the path from being a beginner"
-    ];
+    // Target the specific testimonial text on top of landing page
+    const targetText = "VictoryPips Fx signals channel has completely transformed my trading experience. The signals are incredibly accurate, after backtesting their trades for the past 4 months, i have found that their success rate is around 85%.";
     
-    // Find all text elements on the page
-    const allTextElements = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container, .elementor-widget-text-editor p, .elementor-text-editor');
+    // Find all text elements on the page with broader selectors
+    const allTextElements = document.querySelectorAll('*');
     
-    let foundCount = 0;
+    let foundElement = null;
     
+    // Look through all elements to find the one with our target text
     allTextElements.forEach((element) => {
-      const text = element.textContent.trim().replace(/[""]/g, '"'); // Normalize quotes
-      
-      // Check if this element contains one of our target texts (more flexible matching)
-      const matchingText = targetTexts.find(targetText => 
-        text.toLowerCase().includes(targetText.toLowerCase()) || 
-        targetText.toLowerCase().includes(text.toLowerCase().substring(0, 60))
-      );
-      
-      if (matchingText && foundCount < 2) {
-        element.classList.add('testimonial-typing');
-        foundCount++;
+      if (element.children.length === 0) { // Only check leaf elements (no child elements)
+        const text = element.textContent.trim().replace(/[""]/g, '"').replace(/"/g, '"').replace(/"/g, '"');
         
-        console.log(`Found testimonial ${foundCount}: ${text.substring(0, 80)}...`);
-        
-        if (!prefersReducedMotion) {
-          // Stagger the start times
-          const delay = 1500 + (foundCount * 1000);
-          setTimeout(() => {
-            veryFastTypeTestimonial(element, text);
-          }, delay);
+        // Check if this element contains our target text (very flexible matching)
+        if (text.includes("VictoryPips Fx signals channel has completely transformed") || 
+            text.includes("signals are incredibly accurate, after backtesting")) {
+          foundElement = element;
+          
+          console.log(`FOUND TARGET TESTIMONIAL: ${text.substring(0, 100)}...`);
+          console.log(`Element tag: ${element.tagName}, classes: ${element.className}`);
+          
+          element.classList.add('testimonial-typing');
+          
+          if (!prefersReducedMotion) {
+            // Start typing immediately after a short delay
+            setTimeout(() => {
+              veryFastTypeTestimonial(element, text);
+            }, 1500);
+          }
+          return; // Stop after finding the first match
         }
       }
     });
     
-    console.log(`Total testimonials found for typing: ${foundCount}`);
+    if (!foundElement) {
+      console.log("TARGET TESTIMONIAL NOT FOUND - searching with partial matches");
+      
+      // Fallback: try partial matching
+      allTextElements.forEach((element) => {
+        if (element.children.length === 0) {
+          const text = element.textContent.trim();
+          if (text.length > 50 && (text.includes("VictoryPips") || text.includes("trading experience"))) {
+            console.log(`PARTIAL MATCH FOUND: ${text.substring(0, 100)}...`);
+            element.classList.add('testimonial-typing');
+            
+            if (!prefersReducedMotion) {
+              setTimeout(() => {
+                veryFastTypeTestimonial(element, text);
+              }, 1500);
+            }
+            return;
+          }
+        }
+      });
+    }
   }
   
   // Very fast typing function specifically for testimonials
