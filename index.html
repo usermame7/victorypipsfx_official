@@ -3441,20 +3441,9 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   // ============= PRECISE BUTTON ANIMATIONS =============
   
   function initButtonAnimations() {
-    // Target specific CTA buttons as requested
-    const targetButtons = document.querySelectorAll(`
-      .elementor-button[href*="VictoryPipsFX_free"],
-      .elementor-button[href*="VictoryPipsFX_vip"], 
-      .elementor-button[href*="stripe.com"],
-      .elementor-button:contains("Join Free Channel"),
-      .elementor-button:contains("Join VIP Channel"),
-      .elementor-button:contains("Get 12 Months"),
-      .elementor-button:contains("Buy Now")
-    `);
-    
     if (prefersReducedMotion) return;
     
-    // Enhanced selector to catch all CTA buttons
+    // Find all CTA buttons using text content and href filtering
     const allCTAButtons = Array.from(document.querySelectorAll('.elementor-button')).filter(button => {
       const text = button.textContent.toLowerCase();
       const href = button.href || '';
@@ -3465,7 +3454,8 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         text.includes('get 12 months') ||
         text.includes('special promo') ||
         href.includes('VictoryPipsFX') ||
-        href.includes('stripe.com')
+        href.includes('stripe.com') ||
+        href.includes('telegram.me')
       );
     });
     
