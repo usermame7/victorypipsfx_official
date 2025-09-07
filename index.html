@@ -378,31 +378,29 @@ input:focus, textarea:focus, select:focus {
 
 @keyframes spectacularGlow {
   0% { 
-    opacity: 0.2;
-    filter: brightness(0.2);
+    opacity: 0.05;
+    color: rgba(58, 237, 184, 0.05) !important;
     text-shadow: 
-      0 0 5px rgba(58, 237, 184, 0.2),
-      0 0 10px rgba(58, 237, 184, 0.15),
-      0 0 15px rgba(58, 237, 184, 0.1);
+      0 0 3px rgba(58, 237, 184, 0.05),
+      0 0 6px rgba(58, 237, 184, 0.03);
     transform: scale(1.05);
   }
   50% {
     opacity: 0.8;
-    filter: brightness(0.8);
+    color: rgba(58, 237, 184, 0.8) !important;
     text-shadow: 
-      0 0 15px rgba(58, 237, 184, 0.8),
-      0 0 30px rgba(58, 237, 184, 0.6),
-      0 0 45px rgba(58, 237, 184, 0.4),
-      0 0 60px rgba(58, 237, 184, 0.3);
-    transform: scale(1.1);
+      0 0 20px rgba(58, 237, 184, 0.8),
+      0 0 40px rgba(58, 237, 184, 0.6),
+      0 0 60px rgba(58, 237, 184, 0.4),
+      0 0 80px rgba(58, 237, 184, 0.3);
+    transform: scale(1.12);
   }
   100% { 
-    opacity: 0.2;
-    filter: brightness(0.2);
+    opacity: 0.05;
+    color: rgba(58, 237, 184, 0.05) !important;
     text-shadow: 
-      0 0 5px rgba(58, 237, 184, 0.2),
-      0 0 10px rgba(58, 237, 184, 0.15),
-      0 0 15px rgba(58, 237, 184, 0.1);
+      0 0 3px rgba(58, 237, 184, 0.05),
+      0 0 6px rgba(58, 237, 184, 0.03);
     transform: scale(1.05);
   }
 }
@@ -3466,16 +3464,9 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         
         forFreeElement.classList.add('for-free-glow');
         forFreeElement.style.cssText = `
-          color: #3AEDB8 !important;
+          color: rgba(58, 237, 184, 0.8) !important;
           font-weight: bold !important;
-          text-shadow: 
-            0 0 10px #3AEDB8,
-            0 0 20px #3AEDB8,
-            0 0 30px #3AEDB8,
-            0 0 40px #3AEDB8,
-            0 0 60px #3AEDB8,
-            0 0 80px #3AEDB8 !important;
-          animation: spectacularGlow 2s ease-in-out infinite alternate !important;
+          animation: spectacularGlow 3s ease-in-out infinite !important;
           transform: scale(1.1) !important;
           display: inline-block !important;
         `;
