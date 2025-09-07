@@ -3283,7 +3283,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     typeWriter();
   }
   
-  // Fast hero text typing effect
+  // Natural hero text typing effect
   function initHeroTyping() {
     const heroText = document.getElementById('hero-text');
     const forFreeText = document.getElementById('for-free-text');
@@ -3298,7 +3298,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       return;
     }
     
-    // Fast typing: entire sentence in ~1.5 seconds
+    // Natural typing: complete in ~3-4 seconds for readability
     const fullText = "Trading Ideas and Analysis from a Team of Professional Traders FOR FREE";
     const spans = heroText.querySelectorAll('span:not(.typing-cursor)');
     let currentSpan = 0;
@@ -3313,36 +3313,23 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           setTimeout(() => {
             span.classList.add('emphasized');
             if (cursor) cursor.style.display = 'none';
-          }, 100);
+          }, 200);
         } else {
-          // Fast timing: 150ms between spans for snappy effect
-          setTimeout(typeNextSpan, 150);
+          // Natural timing: 300-500ms between words for human-like pace
+          const delay = 350 + (Math.random() * 150); // 350-500ms variation
+          setTimeout(typeNextSpan, delay);
         }
         
         currentSpan++;
       }
     }
     
-    // Start typing quickly after page load
-    setTimeout(typeNextSpan, 300);
+    // Start typing after page load
+    setTimeout(typeNextSpan, 800);
   }
   
-  // Fast testimonial typing effects 
+  // Natural testimonial typing effects 
   function initTestimonialTyping() {
-    // Target specific testimonial blocks with names Timothy Smith and Maria
-    const testimonialsData = [
-      {
-        nameSelector: 'h2:contains("Timothy Smith")',
-        textSelector: '.elementor-widget-text-editor',
-        delay: 1800 // Start after hero completes
-      },
-      {
-        nameSelector: 'h2:contains("Maria")',
-        textSelector: '.elementor-widget-text-editor', 
-        delay: 2100 // Slight stagger
-      }
-    ];
-    
     // Find testimonial sections
     const testimonialSections = document.querySelectorAll('.tsti-wrrpr-left, .tsti-wrrpr-right');
     
@@ -3354,11 +3341,12 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           textElement.classList.add('testimonial-text');
           
           if (!prefersReducedMotion) {
-            const delay = 1800 + (index * 300); // Staggered start
+            // Start after hero completes, staggered naturally
+            const delay = 4500 + (index * 800); // Wait for hero to finish
             setTimeout(() => {
               textElement.classList.add('typing-active');
-              // Fast typing: complete in ~1-1.5 seconds
-              fastTypeText(textElement, text, 15, 1200);
+              // Natural typing: complete in ~2-3 seconds
+              naturalTypeText(textElement, text, 90, 2800);
             }, delay);
           } else {
             textElement.classList.add('typing-active');
@@ -3368,15 +3356,16 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     });
   }
   
-  // Fast typing function for testimonials and sections
-  function fastTypeText(element, text, baseSpeed = 15, maxDuration = 1000) {
+  // Natural typing function for testimonials and sections
+  function naturalTypeText(element, text, baseSpeed = 80, maxDuration = 2500) {
     if (prefersReducedMotion) {
       element.textContent = text;
       return;
     }
     
     const totalChars = text.length;
-    const speed = Math.min(baseSpeed, maxDuration / totalChars); // Ensure completion within maxDuration
+    // Natural typing: 80-120ms per character with slight variations
+    const speed = Math.max(baseSpeed, maxDuration / totalChars);
     let i = 0;
     element.textContent = '';
     
@@ -3384,22 +3373,32 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       if (i < totalChars) {
         element.textContent += text.charAt(i);
         i++;
-        setTimeout(typeWriter, speed);
+        
+        // Add slight variations for natural feel
+        const variation = Math.random() * 40 - 20; // ±20ms variation
+        const naturalSpeed = speed + variation;
+        
+        // Pause slightly after punctuation for natural rhythm
+        const char = text.charAt(i-1);
+        const pauseAfterPunctuation = (char === '.' || char === ',' || char === '!') ? 150 : 0;
+        
+        setTimeout(typeWriter, Math.max(50, naturalSpeed + pauseAfterPunctuation));
       }
     }
     typeWriter();
   }
   
-  // Scroll-triggered fast typing for all key text blocks
+  // Natural scroll-triggered typing for landing page content
   function initScrollTyping() {
-    // Target all key text content, not just headers
+    // Target key landing page content - focus on main sections
     const textElements = document.querySelectorAll(`
       h2.elementor-heading-title, 
       h3.elementor-heading-title,
       .elementor-widget-text-editor p,
       .elementor-image-box-description,
       .elementor-image-box-title,
-      .elementor-headline
+      .elementor-headline,
+      .elementor-widget-heading .elementor-heading-title
     `);
     
     textElements.forEach(element => {
@@ -3407,8 +3406,9 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       const text = element.textContent.trim();
       const isTestimonial = text.startsWith('"') || element.closest('.tsti-wrrpr-left, .tsti-wrrpr-right');
       const isHeroText = element.id === 'hero-text' || element.closest('#hero-text');
+      const isNavigationOrFooter = element.closest('nav, header, footer, .elementor-nav-menu');
       
-      if (!isTestimonial && !isHeroText && text.length > 5) {
+      if (!isTestimonial && !isHeroText && !isNavigationOrFooter && text.length > 10) {
         element.classList.add('scroll-type-trigger');
       }
     });
@@ -3420,13 +3420,18 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             entry.target.classList.add('in-view', 'typed-in');
             
             const text = entry.target.textContent.trim();
-            // Fast typing for all text blocks - complete quickly
+            // Natural typing for landing page content
             setTimeout(() => {
-              fastTypeText(entry.target, text, 12, 800); // Max 800ms duration
-            }, 100);
+              // Adjust speed based on text length - headers vs paragraphs
+              const isHeading = entry.target.tagName.startsWith('H');
+              const speed = isHeading ? 120 : 90; // Slower for headings, faster for body text
+              const maxDuration = isHeading ? 2000 : 2500;
+              
+              naturalTypeText(entry.target, text, speed, maxDuration);
+            }, 200);
           }
         });
-      }, { threshold: 0.2 });
+      }, { threshold: 0.3 });
       
       document.querySelectorAll('.scroll-type-trigger').forEach(element => {
         observer.observe(element);
