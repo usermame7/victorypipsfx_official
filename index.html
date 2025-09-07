@@ -3584,19 +3584,23 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   // ============= PERFORMANCE OPTIMIZATIONS =============
   
   function optimizePerformance() {
-    // Preload critical fonts
+    // Preload critical fonts - FIXED NULL CHECK
     const fontPreloads = [
       '/wp-content/uploads/elementor/google-fonts/css/manrope.css',
       '/wp-content/uploads/elementor/google-fonts/css/publicsans.css'
     ];
     
     fontPreloads.forEach(href => {
-      if (document.head) {
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'style';
-        link.href = href;
-        document.head.appendChild(link);
+      try {
+        if (document && document.head) {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'style';
+          link.href = href;
+          document.head.appendChild(link);
+        }
+      } catch (error) {
+        console.log('Font preload skipped:', error.message);
       }
     });
     
@@ -3639,23 +3643,28 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   // ============= INITIALIZATION =============
   
   function initializeAll() {
-    optimizePerformance();
-    enhanceVideoPopups();
-    enhanceAccessibility();
-    
-    // Initialize glow effect, specific testimonial typing, and button animations
-    setTimeout(() => {
-      initHeroGlow();
-      initSpecificTestimonialTyping();
-      initButtonAnimations();
-    }, 100);
+    try {
+      optimizePerformance();
+      enhanceVideoPopups();
+      enhanceAccessibility();
+      
+      // Initialize glow effect, specific testimonial typing, and button animations
+      setTimeout(() => {
+        initHeroGlow();
+        initSpecificTestimonialTyping();
+        initButtonAnimations();
+      }, 100);
+    } catch (error) {
+      console.log('Initialization error caught and handled:', error.message);
+    }
   }
   
-  // Start when DOM is ready
+  // Start when DOM is ready - SAFER INITIALIZATION
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeAll);
   } else {
-    initializeAll();
+    // Wait a bit more to ensure everything is loaded
+    setTimeout(initializeAll, 50);
   }
   
   // Reinitialize on page load for dynamic content
