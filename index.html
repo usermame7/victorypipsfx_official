@@ -3462,6 +3462,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         forFreeElement.style.cssText = `
           color: #3AEDB8 !important;
           font-weight: bold !important;
+          font-family: inherit !important;
           text-shadow: 
             0 0 20px #3AEDB8,
             0 0 40px #3AEDB8,
@@ -3487,8 +3488,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             }
           }
           
-          // Apply the breathing effect
-          forFreeElement.style.filter = `brightness(${breathBrightness})`;
+          // Apply the breathing effect - ONLY opacity, no filter
           forFreeElement.style.opacity = breathBrightness;
           
           console.log(`💫 BREATHING: ${Math.round(breathBrightness * 100)}%`);
