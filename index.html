@@ -332,20 +332,26 @@ input:focus, textarea:focus, select:focus {
   transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
-/* Simple glowing effect for "for free" text only */
+/* Dramatic pulsing glow effect for "for free" text */
 .for-free-glow {
   color: #3AEDB8 !important;
   font-weight: bold !important;
-  text-shadow: 0 0 15px rgba(58, 237, 184, 0.8), 0 0 25px rgba(58, 237, 184, 0.6), 0 0 35px rgba(58, 237, 184, 0.4);
-  animation: steadyGlow 3s ease-in-out infinite alternate;
+  text-shadow: 0 0 10px rgba(58, 237, 184, 0.9), 0 0 20px rgba(58, 237, 184, 0.7), 0 0 30px rgba(58, 237, 184, 0.5);
+  animation: dramaticPulse 2s ease-in-out infinite;
 }
 
-@keyframes steadyGlow {
+@keyframes dramaticPulse {
   0% { 
-    text-shadow: 0 0 15px rgba(58, 237, 184, 0.8), 0 0 25px rgba(58, 237, 184, 0.6), 0 0 35px rgba(58, 237, 184, 0.4);
+    text-shadow: 0 0 10px rgba(58, 237, 184, 0.9), 0 0 20px rgba(58, 237, 184, 0.7), 0 0 30px rgba(58, 237, 184, 0.5);
+    transform: scale(1);
+  }
+  50% { 
+    text-shadow: 0 0 25px rgba(58, 237, 184, 1), 0 0 35px rgba(58, 237, 184, 1), 0 0 50px rgba(58, 237, 184, 0.8), 0 0 70px rgba(58, 237, 184, 0.6);
+    transform: scale(1.05);
   }
   100% { 
-    text-shadow: 0 0 20px rgba(58, 237, 184, 1), 0 0 30px rgba(58, 237, 184, 0.8), 0 0 40px rgba(58, 237, 184, 0.6);
+    text-shadow: 0 0 10px rgba(58, 237, 184, 0.9), 0 0 20px rgba(58, 237, 184, 0.7), 0 0 30px rgba(58, 237, 184, 0.5);
+    transform: scale(1);
   }
 }
 
