@@ -359,11 +359,53 @@ a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
+/* Comprehensive shake animations for ALL button types */
+.elementor-button.auto-shake,
+.elementor-button.hover-shake,
 a[href*="telegram"].auto-shake, 
 a[href*="VictoryPipsFX"].auto-shake,
 a[href*="telegram"].hover-shake,
-a[href*="VictoryPipsFX"].hover-shake {
-  animation: subtleShake 0.8s ease-in-out;
+a[href*="VictoryPipsFX"].hover-shake,
+a[href*="VictoryPipsFX_free"].auto-shake,
+a[href*="VictoryPipsFX_free"].hover-shake,
+a.auto-shake,
+a.hover-shake {
+  animation: subtleShake 0.8s ease-in-out !important;
+  transform-origin: center center;
+}
+
+/* Make sure shake keyframes are properly defined */
+@keyframes subtleShake {
+  0%, 100% { 
+    transform: translateX(0) translateY(0); 
+  }
+  10% { 
+    transform: translateX(-2px) translateY(-1px); 
+  }
+  20% { 
+    transform: translateX(2px) translateY(1px); 
+  }
+  30% { 
+    transform: translateX(-2px) translateY(1px); 
+  }
+  40% { 
+    transform: translateX(2px) translateY(-1px); 
+  }
+  50% { 
+    transform: translateX(-1px) translateY(2px); 
+  }
+  60% { 
+    transform: translateX(1px) translateY(-2px); 
+  }
+  70% { 
+    transform: translateX(-1px) translateY(-1px); 
+  }
+  80% { 
+    transform: translateX(1px) translateY(1px); 
+  }
+  90% { 
+    transform: translateX(0px) translateY(-1px); 
+  }
 }
 
 /* Testimonial typing setup */
@@ -3502,15 +3544,22 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         }, shakeInterval);
       }, initialDelay);
       
-      // Add hover shake effect
+      // Add hover shake effect with enhanced detection
       button.addEventListener('mouseenter', () => {
+        console.log(`Hover detected on button: ${button.textContent.trim().substring(0, 30)}`);
         if (!button.classList.contains('auto-shake')) {
           button.classList.add('hover-shake');
+          console.log(`Added hover-shake class to: ${button.textContent.trim().substring(0, 30)}`);
           
           setTimeout(() => {
             button.classList.remove('hover-shake');
-          }, 400);
+          }, 800); // Increased duration for better visibility
         }
+      });
+      
+      // Also add mouseleave to ensure clean state
+      button.addEventListener('mouseleave', () => {
+        button.classList.remove('hover-shake');
       });
       
       button.dataset.shakeEnabled = 'true';
