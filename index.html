@@ -360,16 +360,46 @@ input:focus, textarea:focus, select:focus {
   min-height: 1.2em;
 }
 
-/* Enhanced button targeting for all types */
-a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
+/* Enhanced button targeting for ALL button types */
+.elementor-button, 
+a[href*="telegram"], 
+a[href*="VictoryPipsFX"], 
+a[href*="t.me"],
+button,
+a[class*="button"],
+[role="button"],
+a[class*="btn"],
+span[data-shake-enabled],
+div[data-shake-enabled] {
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
+/* Apply shake animation to ALL possible button elements */
+.auto-shake,
 a[href*="telegram"].auto-shake, 
 a[href*="VictoryPipsFX"].auto-shake,
+a[href*="t.me"].auto-shake,
+button.auto-shake,
+a[class*="button"].auto-shake,
+[role="button"].auto-shake,
+a[class*="btn"].auto-shake,
+span[data-shake-enabled].auto-shake,
+div[data-shake-enabled].auto-shake {
+  animation: subtleShake 0.8s ease-in-out !important;
+}
+
+/* Apply hover shake animation to ALL possible button elements */
+.hover-shake,
 a[href*="telegram"].hover-shake,
-a[href*="VictoryPipsFX"].hover-shake {
-  animation: subtleShake 0.8s ease-in-out;
+a[href*="VictoryPipsFX"].hover-shake,
+a[href*="t.me"].hover-shake,
+button.hover-shake,
+a[class*="button"].hover-shake,
+[role="button"].hover-shake,
+a[class*="btn"].hover-shake,
+span[data-shake-enabled].hover-shake,
+div[data-shake-enabled].hover-shake {
+  animation: quickShake 0.4s ease-in-out !important;
 }
 
 /* Testimonial typing setup */
@@ -3312,29 +3342,59 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     typeWriter();
   }
   
-  // Add glowing effect to "for free" text only
+  // Add glowing effect to "for free" text only - FIXED VERSION
   function initHeroGlow() {
-    // Find hero text elements that contain "for free"
-    const headingSelectors = [
-      'h1.elementor-heading-title',
-      '.elementor-widget-heading .elementor-heading-title',
-      '.elementor-heading-title'
+    console.log('Initializing hero glow effect...');
+    
+    // Find ALL text elements that might contain "for free"
+    const allSelectors = [
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      '.elementor-heading-title',
+      '.elementor-widget-heading',
+      '.elementor-widget-text-editor',
+      'p', 'span', 'div'
     ];
     
-    for (const selector of headingSelectors) {
+    let foundForFree = false;
+    
+    for (const selector of allSelectors) {
       const elements = document.querySelectorAll(selector);
-      elements.forEach(element => {
+      elements.forEach((element, index) => {
         const text = element.textContent.toLowerCase();
-        if (text.includes('trading ideas') && text.includes('for free')) {
-          // Wrap "for free" with glowing span
-          const originalHTML = element.innerHTML;
-          const newHTML = originalHTML.replace(
-            /(for free|For Free|FOR FREE)/gi, 
-            '<span class="for-free-glow">$1</span>'
-          );
-          element.innerHTML = newHTML;
+        
+        // More aggressive searching for "for free" text
+        if ((text.includes('trading ideas') || text.includes('professional traders')) && text.includes('for free')) {
+          console.log(`Found hero text with "for free": ${text.substring(0, 100)}...`);
+          
+          // Replace "for free" with glowing version - try multiple patterns
+          let originalHTML = element.innerHTML;
+          const patterns = [
+            /(for free)/gi,
+            /(For Free)/g,
+            /(FOR FREE)/g,
+            /(\bfree\b)/gi
+          ];
+          
+          let modified = false;
+          for (const pattern of patterns) {
+            if (pattern.test(originalHTML)) {
+              originalHTML = originalHTML.replace(pattern, '<span class="for-free-glow">$1</span>');
+              modified = true;
+              console.log('Applied glow effect to "for free" text');
+              break;
+            }
+          }
+          
+          if (modified) {
+            element.innerHTML = originalHTML;
+            foundForFree = true;
+          }
         }
       });
+    }
+    
+    if (!foundForFree) {
+      console.log('Warning: Could not find "for free" text to apply glow effect');
     }
   }
   
@@ -3410,17 +3470,47 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   function initButtonAnimations() {
     if (prefersReducedMotion) return;
     
-    // Find ALL buttons including JOIN FREE CHANNEL specifically
-    const allButtons = document.querySelectorAll('.elementor-button, a[href*="VictoryPipsFX"], a[href*="telegram"]');
+    console.log('Initializing button animations...');
     
-    // Also specifically target JOIN FREE CHANNEL buttons by text content
-    const additionalButtons = Array.from(document.querySelectorAll('a, button')).filter(btn => {
-      const text = btn.textContent.toLowerCase();
-      return text.includes('join free') || text.includes('free channel');
+    // AGGRESSIVE button detection - find ALL possible buttons
+    const buttonSelectors = [
+      '.elementor-button',
+      'a[href*="VictoryPipsFX"]', 
+      'a[href*="telegram"]',
+      'a[href*="t.me"]',
+      'button',
+      'a[class*="button"]',
+      '[role="button"]',
+      'a[class*="btn"]'
+    ];
+    
+    const allButtonElements = new Set();
+    
+    // Add all buttons from selectors
+    buttonSelectors.forEach(selector => {
+      const elements = document.querySelectorAll(selector);
+      elements.forEach(el => allButtonElements.add(el));
     });
     
-    // Combine all buttons and remove duplicates
-    const uniqueButtons = [...new Set([...Array.from(allButtons), ...additionalButtons])];
+    // SPECIFICALLY search for JOIN FREE CHANNEL buttons by text content
+    const allLinks = document.querySelectorAll('a, button, span, div');
+    allLinks.forEach(element => {
+      const text = element.textContent.toLowerCase().trim();
+      const href = element.href ? element.href.toLowerCase() : '';
+      
+      // Multiple patterns to catch JOIN FREE CHANNEL buttons
+      if (text.includes('join free') || 
+          text.includes('free channel') || 
+          text.includes('join') && text.includes('free') ||
+          href.includes('victorypipsfx_free') ||
+          href.includes('telegram.me') ||
+          text.includes('telegram')) {
+        allButtonElements.add(element);
+        console.log(`Found JOIN FREE button: "${text.substring(0, 50)}..." href: ${href}`);
+      }
+    });
+    
+    const uniqueButtons = Array.from(allButtonElements);
     
     uniqueButtons.forEach((button, index) => {
       // Every 5 seconds shake for all buttons
@@ -3460,7 +3550,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`Initialized shake animations for ${uniqueButtons.length} buttons including JOIN FREE CHANNEL (5 sec intervals + hover)`);
+    console.log(`FIXED: Initialized shake animations for ${uniqueButtons.length} buttons including all JOIN FREE CHANNEL buttons`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
