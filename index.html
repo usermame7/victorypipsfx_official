@@ -3332,41 +3332,49 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     }
   }
   
-  // Fast typing for specific testimonials only
+  // Very fast typing for specific testimonials only
   function initSpecificTestimonialTyping() {
-    // Target the two specific testimonial texts
+    // Target the two specific testimonial texts with more flexible matching
     const targetTexts = [
-      "VictoryPips Fx signals channel has completely transformed my trading experience. The signals are incredibly accurate, after backtesting their trades for the past 4 months, i have found that their success rate is around 85%.",
-      "Amazing channel! Within 3 months I have walked the path from being a beginner to becoming a profitable and financially free forex trader. I already have doubled my account following their analysis and set ups! Best forex channel in the space!"
+      "VictoryPips Fx signals channel has completely transformed my trading experience",
+      "Amazing channel! Within 3 months I have walked the path from being a beginner"
     ];
     
     // Find all text elements on the page
-    const allTextElements = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container');
+    const allTextElements = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container, .elementor-widget-text-editor p, .elementor-text-editor');
     
-    allTextElements.forEach((element, index) => {
+    let foundCount = 0;
+    
+    allTextElements.forEach((element) => {
       const text = element.textContent.trim().replace(/[""]/g, '"'); // Normalize quotes
       
-      // Check if this element contains one of our target texts
+      // Check if this element contains one of our target texts (more flexible matching)
       const matchingText = targetTexts.find(targetText => 
-        text.includes(targetText) || targetText.includes(text.substring(0, 50))
+        text.toLowerCase().includes(targetText.toLowerCase()) || 
+        targetText.toLowerCase().includes(text.toLowerCase().substring(0, 60))
       );
       
-      if (matchingText) {
+      if (matchingText && foundCount < 2) {
         element.classList.add('testimonial-typing');
+        foundCount++;
+        
+        console.log(`Found testimonial ${foundCount}: ${text.substring(0, 80)}...`);
         
         if (!prefersReducedMotion) {
           // Stagger the start times
-          const delay = 1000 + (index * 800);
+          const delay = 1500 + (foundCount * 1000);
           setTimeout(() => {
-            fastTypeTestimonial(element, text);
+            veryFastTypeTestimonial(element, text);
           }, delay);
         }
       }
     });
+    
+    console.log(`Total testimonials found for typing: ${foundCount}`);
   }
   
-  // Fast typing function specifically for testimonials
-  function fastTypeTestimonial(element, text) {
+  // Very fast typing function specifically for testimonials
+  function veryFastTypeTestimonial(element, text) {
     if (prefersReducedMotion) {
       element.textContent = text;
       return;
@@ -3379,8 +3387,8 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       if (i < text.length) {
         element.textContent += text.charAt(i);
         i++;
-        // Fast typing: 40ms per character
-        setTimeout(typeCharacter, 40);
+        // Very fast typing: 15ms per character for super speed
+        setTimeout(typeCharacter, 15);
       }
     }
     
