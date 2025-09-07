@@ -3591,28 +3591,28 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       
       // This is handled in the hover section above to avoid duplication
       
-      // HEAVY SHAKE - much more dramatic movement
+      // EXTREME HEAVY SHAKE - maximum dramatic movement
       function heavyShake(element) {
-        console.log(`💥 HEAVY SHAKE: ${element.textContent.trim().substring(0, 30)}`);
+        console.log(`🔥💥 EXTREME SHAKE: ${element.textContent.trim().substring(0, 30)}`);
         
         const originalTransform = element.style.transform || '';
-        const heavyShakePositions = [0, -8, 8, -6, 6, -8, 8, -4, 4, -6, 6, -2, 2, 0];
+        const extremeShakePositions = [0, -15, 15, -12, 12, -15, 15, -10, 10, -12, 12, -8, 8, -10, 10, -6, 6, -4, 4, -2, 2, 0];
         let position = 0;
         
         const shakeInterval = setInterval(() => {
-          if (position < heavyShakePositions.length) {
-            element.style.transform = `translateX(${heavyShakePositions[position]}px)`;
+          if (position < extremeShakePositions.length) {
+            element.style.transform = `translateX(${extremeShakePositions[position]}px)`;
             position++;
           } else {
             element.style.transform = originalTransform;
             clearInterval(shakeInterval);
           }
-        }, 60); // Faster animation for more dramatic effect
+        }, 45); // Even faster for maximum impact
       }
       
-      // Heavy hover shake
+      // Extreme hover shake
       button.addEventListener('mouseenter', () => {
-        console.log(`🎯 HOVER HEAVY SHAKE: ${button.textContent.trim().substring(0, 30)}`);
+        console.log(`🎯 HOVER EXTREME SHAKE: ${button.textContent.trim().substring(0, 30)}`);
         heavyShake(button);
       });
       
@@ -3633,7 +3633,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`🔥 HEAVY SHAKE INITIALIZED: ${allButtons.length} buttons total - ALL buttons shake HEAVY every 5 seconds + hover`);
+    console.log(`🔥💥 EXTREME SHAKE INITIALIZED: ${allButtons.length} buttons total - ALL buttons shake EXTREMELY HEAVY every 5 seconds + hover`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
