@@ -3454,24 +3454,36 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   function initButtonAnimations() {
     if (prefersReducedMotion) return;
     
-    // Find ALL buttons including JOIN FREE CHANNEL specifically
-    const allButtons = document.querySelectorAll('.elementor-button, a[href*="VictoryPipsFX"], a[href*="telegram"]');
-    
-    // Also specifically target JOIN FREE CHANNEL buttons by text content
-    const additionalButtons = Array.from(document.querySelectorAll('a, button')).filter(btn => {
-      const text = btn.textContent.toLowerCase();
-      return text.includes('join free') || text.includes('free channel');
+    // PRIORITY: Find all "Join FREE Channel" buttons specifically
+    const joinFreeButtons = Array.from(document.querySelectorAll('a')).filter(btn => {
+      const text = btn.textContent.trim().toLowerCase();
+      const href = btn.getAttribute('href') || '';
+      
+      // Match Join FREE Channel buttons by text and/or Telegram link
+      return (text.includes('join free channel') || text.includes('join free') || text.includes('free channel')) ||
+             (href.includes('VictoryPipsFX_free') || href.includes('t.me/VictoryPipsFX'));
     });
     
-    // Combine all buttons and remove duplicates
-    const uniqueButtons = [...new Set([...Array.from(allButtons), ...additionalButtons])];
+    // Find other buttons (all elementor buttons)
+    const otherButtons = document.querySelectorAll('.elementor-button');
     
-    uniqueButtons.forEach((button, index) => {
-      // Every 5 seconds shake for all buttons
-      const shakeInterval = 5000; // 5 seconds as requested
-      const initialDelay = index * 200; // Stagger starts slightly
+    // Combine and remove duplicates
+    const allButtons = [...new Set([...joinFreeButtons, ...Array.from(otherButtons)])];
+    
+    console.log(`Found ${joinFreeButtons.length} JOIN FREE CHANNEL buttons specifically`);
+    joinFreeButtons.forEach((btn, i) => {
+      console.log(`JOIN FREE button ${i+1}: "${btn.textContent.trim().substring(0, 50)}" href: ${btn.getAttribute('href') || 'none'}`);
+    });
+    
+    allButtons.forEach((button, index) => {
+      // Determine if this is a Join FREE Channel button
+      const isJoinFreeButton = joinFreeButtons.includes(button);
       
-      // Auto shake every 5 seconds
+      // Join FREE Channel buttons shake every 3 seconds, others every 5 seconds  
+      const shakeInterval = isJoinFreeButton ? 3000 : 5000;
+      const initialDelay = index * 150; // Stagger starts
+      
+      // Auto shake at specified intervals
       setTimeout(() => {
         setInterval(() => {
           // Check visibility and interaction state
@@ -3504,7 +3516,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`Initialized shake animations for ${uniqueButtons.length} buttons including JOIN FREE CHANNEL (5 sec intervals + hover)`);
+    console.log(`ENHANCED: Initialized shake animations for ${allButtons.length} buttons total (${joinFreeButtons.length} JOIN FREE buttons shake every 3s, others every 5s)`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
