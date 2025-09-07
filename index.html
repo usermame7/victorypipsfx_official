@@ -378,29 +378,26 @@ input:focus, textarea:focus, select:focus {
 
 @keyframes spectacularGlow {
   0% { 
-    opacity: 0.05;
-    color: rgba(58, 237, 184, 0.05) !important;
+    filter: brightness(0.05) saturate(0.1);
     text-shadow: 
-      0 0 3px rgba(58, 237, 184, 0.05),
-      0 0 6px rgba(58, 237, 184, 0.03);
+      0 0 5px rgba(58, 237, 184, 0.1),
+      0 0 10px rgba(58, 237, 184, 0.05);
     transform: scale(1.05);
   }
   50% {
-    opacity: 0.8;
-    color: rgba(58, 237, 184, 0.8) !important;
+    filter: brightness(1.2) saturate(1.5);
     text-shadow: 
-      0 0 20px rgba(58, 237, 184, 0.8),
-      0 0 40px rgba(58, 237, 184, 0.6),
-      0 0 60px rgba(58, 237, 184, 0.4),
-      0 0 80px rgba(58, 237, 184, 0.3);
-    transform: scale(1.12);
+      0 0 25px rgba(58, 237, 184, 1),
+      0 0 50px rgba(58, 237, 184, 0.8),
+      0 0 75px rgba(58, 237, 184, 0.6),
+      0 0 100px rgba(58, 237, 184, 0.4);
+    transform: scale(1.15);
   }
   100% { 
-    opacity: 0.05;
-    color: rgba(58, 237, 184, 0.05) !important;
+    filter: brightness(0.05) saturate(0.1);
     text-shadow: 
-      0 0 3px rgba(58, 237, 184, 0.05),
-      0 0 6px rgba(58, 237, 184, 0.03);
+      0 0 5px rgba(58, 237, 184, 0.1),
+      0 0 10px rgba(58, 237, 184, 0.05);
     transform: scale(1.05);
   }
 }
@@ -3462,16 +3459,45 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         // Typing complete - now apply the pulsing glow effect
         console.log('✨ FOR FREE TYPING COMPLETE - APPLYING PULSING GLOW!');
         
-        forFreeElement.classList.add('for-free-glow');
         forFreeElement.style.cssText = `
-          color: rgba(58, 237, 184, 0.8) !important;
+          color: #3AEDB8 !important;
           font-weight: bold !important;
-          animation: spectacularGlow 3s ease-in-out infinite !important;
+          text-shadow: 
+            0 0 20px #3AEDB8,
+            0 0 40px #3AEDB8,
+            0 0 60px #3AEDB8 !important;
           transform: scale(1.1) !important;
           display: inline-block !important;
         `;
         
-        console.log('✨ PULSING GLOW EFFECT ACTIVATED!');
+        // JavaScript-powered breathing effect
+        let breathDirection = 1; // 1 for brightening, -1 for dimming
+        let breathBrightness = 0.05; // Start at 5%
+        
+        function breathe() {
+          if (breathDirection === 1) {
+            breathBrightness += 0.03; // Increase brightness
+            if (breathBrightness >= 0.8) { // Reached 80%
+              breathDirection = -1; // Start dimming
+            }
+          } else {
+            breathBrightness -= 0.03; // Decrease brightness
+            if (breathBrightness <= 0.05) { // Reached 5%
+              breathDirection = 1; // Start brightening
+            }
+          }
+          
+          // Apply the breathing effect
+          forFreeElement.style.filter = `brightness(${breathBrightness})`;
+          forFreeElement.style.opacity = breathBrightness;
+          
+          console.log(`💫 BREATHING: ${Math.round(breathBrightness * 100)}%`);
+        }
+        
+        // Start breathing effect at 60ms intervals for smooth animation
+        setInterval(breathe, 60);
+        
+        console.log('✨ JAVASCRIPT BREATHING EFFECT ACTIVATED!');
       }
     }
     
