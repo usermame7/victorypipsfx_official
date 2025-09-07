@@ -332,20 +332,99 @@ input:focus, textarea:focus, select:focus {
   transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
-/* Simple glowing effect for "for free" text only */
+/* ENHANCED: Spectacular "FOR FREE" glow with special effects */
 .for-free-glow {
   color: #3AEDB8 !important;
   font-weight: bold !important;
-  text-shadow: 0 0 15px rgba(58, 237, 184, 0.8), 0 0 25px rgba(58, 237, 184, 0.6), 0 0 35px rgba(58, 237, 184, 0.4);
-  animation: steadyGlow 3s ease-in-out infinite alternate;
+  position: relative;
+  display: inline-block;
+  text-shadow: 
+    0 0 10px rgba(58, 237, 184, 1),
+    0 0 20px rgba(58, 237, 184, 0.8),
+    0 0 30px rgba(58, 237, 184, 0.6),
+    0 0 40px rgba(58, 237, 184, 0.4);
+  animation: spectacularGlow 2s ease-in-out infinite alternate;
+  transform: scale(1);
+  will-change: transform, text-shadow;
 }
 
-@keyframes steadyGlow {
+.for-free-glow::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: radial-gradient(circle, rgba(58, 237, 184, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: pulseHalo 3s ease-in-out infinite;
+  z-index: -1;
+}
+
+.for-free-glow::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, transparent 40%, rgba(58, 237, 184, 0.6) 50%, transparent 60%);
+  transform: translateX(-50%) translateY(-50%) rotate(45deg);
+  animation: shimmer 4s ease-in-out infinite;
+  z-index: -1;
+}
+
+@keyframes spectacularGlow {
   0% { 
-    text-shadow: 0 0 15px rgba(58, 237, 184, 0.8), 0 0 25px rgba(58, 237, 184, 0.6), 0 0 35px rgba(58, 237, 184, 0.4);
+    text-shadow: 
+      0 0 10px rgba(58, 237, 184, 1),
+      0 0 20px rgba(58, 237, 184, 0.8),
+      0 0 30px rgba(58, 237, 184, 0.6),
+      0 0 40px rgba(58, 237, 184, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    text-shadow: 
+      0 0 15px rgba(58, 237, 184, 1),
+      0 0 30px rgba(58, 237, 184, 1),
+      0 0 45px rgba(58, 237, 184, 0.8),
+      0 0 60px rgba(58, 237, 184, 0.6),
+      0 0 75px rgba(58, 237, 184, 0.4);
+    transform: scale(1.02);
   }
   100% { 
-    text-shadow: 0 0 20px rgba(58, 237, 184, 1), 0 0 30px rgba(58, 237, 184, 0.8), 0 0 40px rgba(58, 237, 184, 0.6);
+    text-shadow: 
+      0 0 20px rgba(58, 237, 184, 1),
+      0 0 35px rgba(58, 237, 184, 1),
+      0 0 50px rgba(58, 237, 184, 0.9),
+      0 0 65px rgba(58, 237, 184, 0.7),
+      0 0 80px rgba(58, 237, 184, 0.5);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pulseHalo {
+  0%, 100% { 
+    transform: scale(0.8);
+    opacity: 0.3;
+  }
+  50% { 
+    transform: scale(1.2);
+    opacity: 0.6;
+  }
+}
+
+@keyframes shimmer {
+  0% { 
+    transform: translateX(-150%) translateY(-50%) rotate(45deg);
+    opacity: 0;
+  }
+  50% { 
+    opacity: 1;
+  }
+  100% { 
+    transform: translateX(250%) translateY(-50%) rotate(45deg);
+    opacity: 0;
   }
 }
 
@@ -359,52 +438,49 @@ a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-/* Comprehensive shake animations for ALL button types */
+/* FIXED: Strong shake animations that actually work */
+.auto-shake,
+.hover-shake,
 .elementor-button.auto-shake,
 .elementor-button.hover-shake,
-a[href*="telegram"].auto-shake, 
-a[href*="VictoryPipsFX"].auto-shake,
-a[href*="telegram"].hover-shake,
-a[href*="VictoryPipsFX"].hover-shake,
-a[href*="VictoryPipsFX_free"].auto-shake,
-a[href*="VictoryPipsFX_free"].hover-shake,
 a.auto-shake,
 a.hover-shake {
-  animation: subtleShake 0.8s ease-in-out !important;
-  transform-origin: center center;
+  animation: strongShake 0.8s ease-in-out !important;
+  transform-origin: center center !important;
+  will-change: transform !important;
 }
 
-/* Make sure shake keyframes are properly defined */
-@keyframes subtleShake {
+/* Strong visible shake animation */
+@keyframes strongShake {
   0%, 100% { 
-    transform: translateX(0) translateY(0); 
+    transform: translate(0, 0) !important; 
   }
   10% { 
-    transform: translateX(-2px) translateY(-1px); 
+    transform: translate(-4px, -2px) !important; 
   }
   20% { 
-    transform: translateX(2px) translateY(1px); 
+    transform: translate(4px, 2px) !important; 
   }
   30% { 
-    transform: translateX(-2px) translateY(1px); 
+    transform: translate(-3px, 3px) !important; 
   }
   40% { 
-    transform: translateX(2px) translateY(-1px); 
+    transform: translate(3px, -3px) !important; 
   }
   50% { 
-    transform: translateX(-1px) translateY(2px); 
+    transform: translate(-2px, 4px) !important; 
   }
   60% { 
-    transform: translateX(1px) translateY(-2px); 
+    transform: translate(2px, -4px) !important; 
   }
   70% { 
-    transform: translateX(-1px) translateY(-1px); 
+    transform: translate(-3px, -2px) !important; 
   }
   80% { 
-    transform: translateX(1px) translateY(1px); 
+    transform: translate(3px, 2px) !important; 
   }
   90% { 
-    transform: translateX(0px) translateY(-1px); 
+    transform: translate(-1px, -1px) !important; 
   }
 }
 
