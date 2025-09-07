@@ -1,0 +1,79 @@
+1) Hero typing (landing page)
+
+Target text: “Trading ideas and analysis from a team of professional traders for free”.
+
+Apply a typing effect that is fast (snappy, not slow “human” pace).
+
+At the end, highlight “for free” (brief blink/pulse/highlight—clearly noticeable but tasteful).
+
+Ensure the effect does not shift layout (no CLS) and looks good on desktop + mobile.
+
+2) Testimonials (Timothy Smith, Maria[h])
+
+Currently only the names type in. Change this so the full testimonial text under each name uses the typing effect.
+
+Keep the typing fast (snappy), finish within ~1–1.5s per testimonial block.
+
+Stagger starts slightly so they don’t finish in the exact same moment.
+
+3) Section copy throughout the page
+
+Right now only titles get a slow typing effect. Change this so all key text blocks (not just titles) get the fast typing effect as they come into view.
+
+Trigger on scroll/viewport entry (once per section). No long waits—quick reveal that reads as typing, not slow realism.
+
+4) CTA button animations
+
+Buttons that must animate:
+
+Join Free Channel (all instances)
+
+Join VIP Channel (all instances)
+
+Buy Now / Get 12 Months Special Promo Now (all instances)
+
+Behavior:
+
+Auto-shake exactly every 7 seconds per button (each button on its own schedule, not synchronized).
+
+Shake on hover as well (shorter/faster hover animation).
+
+Keep the shake subtle (no layout shift / CLS).
+
+Don’t interfere with click/tap (no accidental double-activations).
+
+5) Quality & performance constraints
+
+Typing/animation must not degrade performance. Prefer transform/opacity where relevant; avoid layout thrash.
+
+Respect responsiveness: looks correct on desktop, tablet, mobile.
+
+No console errors. No broken links introduced.
+
+6) Acceptance criteria
+
+Hero line types quickly; “for free” has a clear end highlight.
+
+Testimonials: names + full body type in; total per block ~1–1.5s; looks good on mobile.
+
+Section text below the fold reveals with fast typing as it appears (not only titles).
+
+All designated CTAs auto-shake every 7s (independently) and shake on hover.
+
+Zero layout shift from animations; no stutters; no new accessibility issues.
+
+7) Reporting
+
+Update CHANGELOG.md with:
+
+What you changed.
+
+Which elements received typing.
+
+Which buttons got auto/hover shake.
+
+Any perf notes (e.g., animation durations/timings you chose).
+
+If any text blocks are intentionally excluded from typing (for readability/accessibility), list them and why.
+
+If anything blocks these changes (e.g., a conflicting script), identify it and propose the minimal fix/replacement to meet the brief.

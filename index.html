@@ -332,17 +332,19 @@ input:focus, textarea:focus, select:focus {
   transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
-/* Special emphasis for "FOR FREE" */
+/* Special emphasis for "FOR FREE" - clear, noticeable highlight */
 .hero-emphasis.emphasized {
-  animation: emphasizeText 1.5s ease-out;
+  animation: emphasizeText 1.2s ease-out;
   color: #3AEDB8 !important;
-  text-shadow: 0 0 10px rgba(58, 237, 184, 0.5);
+  text-shadow: 0 0 15px rgba(58, 237, 184, 0.7);
 }
 
 @keyframes emphasizeText {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.1); text-shadow: 0 0 20px rgba(58, 237, 184, 0.8); }
-  100% { transform: scale(1); text-shadow: 0 0 10px rgba(58, 237, 184, 0.5); }
+  0% { transform: scale(1) translateZ(0); text-shadow: 0 0 5px rgba(58, 237, 184, 0.3); }
+  20% { transform: scale(1.05) translateZ(0); text-shadow: 0 0 25px rgba(58, 237, 184, 1); }
+  40% { transform: scale(1.08) translateZ(0); text-shadow: 0 0 30px rgba(58, 237, 184, 0.9); }
+  60% { transform: scale(1.05) translateZ(0); text-shadow: 0 0 20px rgba(58, 237, 184, 0.8); }
+  100% { transform: scale(1) translateZ(0); text-shadow: 0 0 15px rgba(58, 237, 184, 0.7); }
 }
 
 /* Testimonial typing setup */
@@ -368,12 +370,12 @@ input:focus, textarea:focus, select:focus {
 
 /* ============= ENHANCED BUTTON ANIMATIONS ============= */
 
-/* Subtle, tasteful shake animation */
+/* Subtle, tasteful shake animation - no layout shift */
 @keyframes subtleShake {
-  0%, 100% { transform: translateX(0) translateY(0); }
-  25% { transform: translateX(-1px) translateY(-0.5px); }
-  50% { transform: translateX(1px) translateY(0.5px); }
-  75% { transform: translateX(-0.5px) translateY(-0.3px); }
+  0%, 100% { transform: translateX(0) translateY(0) translateZ(0); }
+  25% { transform: translateX(-1px) translateY(-0.5px) translateZ(0); }
+  50% { transform: translateX(1px) translateY(0.5px) translateZ(0); }
+  75% { transform: translateX(-0.5px) translateY(-0.3px) translateZ(0); }
 }
 
 /* Quick hover shake */
@@ -3281,7 +3283,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     typeWriter();
   }
   
-  // Hero text typing effect
+  // Fast hero text typing effect
   function initHeroTyping() {
     const heroText = document.getElementById('hero-text');
     const forFreeText = document.getElementById('for-free-text');
@@ -3291,122 +3293,211 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       if (heroText) {
         heroText.querySelectorAll('span').forEach(span => span.classList.add('typed'));
         if (forFreeText) forFreeText.classList.add('emphasized');
+        if (cursor) cursor.style.display = 'none';
       }
       return;
     }
     
+    // Fast typing: entire sentence in ~1.5 seconds
+    const fullText = "Trading Ideas and Analysis from a Team of Professional Traders FOR FREE";
     const spans = heroText.querySelectorAll('span:not(.typing-cursor)');
     let currentSpan = 0;
     
     function typeNextSpan() {
       if (currentSpan < spans.length) {
         const span = spans[currentSpan];
-        const text = span.textContent.trim();
-        
         span.classList.add('typed');
         
-        // Special handling for "FOR FREE"
+        // Special handling for "FOR FREE" - highlight at the end
         if (span.id === 'for-free-text') {
           setTimeout(() => {
             span.classList.add('emphasized');
-            cursor.style.display = 'none';
-          }, 300);
+            if (cursor) cursor.style.display = 'none';
+          }, 100);
         } else {
-          setTimeout(typeNextSpan, 400 + Math.random() * 200);
+          // Fast timing: 150ms between spans for snappy effect
+          setTimeout(typeNextSpan, 150);
         }
         
         currentSpan++;
       }
     }
     
-    // Start typing after a brief delay
-    setTimeout(typeNextSpan, 800);
+    // Start typing quickly after page load
+    setTimeout(typeNextSpan, 300);
   }
   
-  // Testimonial typing effects
+  // Fast testimonial typing effects 
   function initTestimonialTyping() {
-    const testimonials = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container');
+    // Target specific testimonial blocks with names Timothy Smith and Maria
+    const testimonialsData = [
+      {
+        nameSelector: 'h2:contains("Timothy Smith")',
+        textSelector: '.elementor-widget-text-editor',
+        delay: 1800 // Start after hero completes
+      },
+      {
+        nameSelector: 'h2:contains("Maria")',
+        textSelector: '.elementor-widget-text-editor', 
+        delay: 2100 // Slight stagger
+      }
+    ];
     
-    testimonials.forEach((testimonial, index) => {
-      const text = testimonial.textContent.trim();
-      if (text.startsWith('"') && text.length > 20) { // Likely a testimonial
-        testimonial.classList.add('testimonial-text');
-        
-        if (!prefersReducedMotion) {
-          // Stagger testimonial animations
-          setTimeout(() => {
-            testimonial.classList.add('typing-active');
-            typeText(testimonial, text, 30);
-          }, 2000 + (index * 800));
-        } else {
-          testimonial.classList.add('typing-active');
+    // Find testimonial sections
+    const testimonialSections = document.querySelectorAll('.tsti-wrrpr-left, .tsti-wrrpr-right');
+    
+    testimonialSections.forEach((section, index) => {
+      const textElement = section.querySelector('.elementor-widget-text-editor .elementor-widget-container');
+      if (textElement) {
+        const text = textElement.textContent.trim();
+        if (text.startsWith('"') && text.length > 20) {
+          textElement.classList.add('testimonial-text');
+          
+          if (!prefersReducedMotion) {
+            const delay = 1800 + (index * 300); // Staggered start
+            setTimeout(() => {
+              textElement.classList.add('typing-active');
+              // Fast typing: complete in ~1-1.5 seconds
+              fastTypeText(textElement, text, 15, 1200);
+            }, delay);
+          } else {
+            textElement.classList.add('typing-active');
+          }
         }
       }
     });
   }
   
-  // Scroll-triggered typing for section headers
-  function initScrollTyping() {
-    const headers = document.querySelectorAll('h2.elementor-heading-title, h3.elementor-heading-title');
+  // Fast typing function for testimonials and sections
+  function fastTypeText(element, text, baseSpeed = 15, maxDuration = 1000) {
+    if (prefersReducedMotion) {
+      element.textContent = text;
+      return;
+    }
     
-    headers.forEach(header => {
-      header.classList.add('scroll-type-trigger');
+    const totalChars = text.length;
+    const speed = Math.min(baseSpeed, maxDuration / totalChars); // Ensure completion within maxDuration
+    let i = 0;
+    element.textContent = '';
+    
+    function typeWriter() {
+      if (i < totalChars) {
+        element.textContent += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, speed);
+      }
+    }
+    typeWriter();
+  }
+  
+  // Scroll-triggered fast typing for all key text blocks
+  function initScrollTyping() {
+    // Target all key text content, not just headers
+    const textElements = document.querySelectorAll(`
+      h2.elementor-heading-title, 
+      h3.elementor-heading-title,
+      .elementor-widget-text-editor p,
+      .elementor-image-box-description,
+      .elementor-image-box-title,
+      .elementor-headline
+    `);
+    
+    textElements.forEach(element => {
+      // Skip testimonials (handled separately) and very short text
+      const text = element.textContent.trim();
+      const isTestimonial = text.startsWith('"') || element.closest('.tsti-wrrpr-left, .tsti-wrrpr-right');
+      const isHeroText = element.id === 'hero-text' || element.closest('#hero-text');
+      
+      if (!isTestimonial && !isHeroText && text.length > 5) {
+        element.classList.add('scroll-type-trigger');
+      }
     });
     
     if (!prefersReducedMotion) {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-          if (entry.isIntersecting && !entry.target.classList.contains('in-view')) {
-            entry.target.classList.add('in-view');
+          if (entry.isIntersecting && !entry.target.classList.contains('typed-in')) {
+            entry.target.classList.add('in-view', 'typed-in');
             
-            // Add typing effect for major headers
             const text = entry.target.textContent.trim();
-            if (text.length < 50) { // Only for shorter headers
-              setTimeout(() => {
-                typeText(entry.target, text, 60);
-              }, 200);
-            }
+            // Fast typing for all text blocks - complete quickly
+            setTimeout(() => {
+              fastTypeText(entry.target, text, 12, 800); // Max 800ms duration
+            }, 100);
           }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: 0.2 });
       
-      headers.forEach(header => observer.observe(header));
+      document.querySelectorAll('.scroll-type-trigger').forEach(element => {
+        observer.observe(element);
+      });
     } else {
-      headers.forEach(header => header.classList.add('in-view'));
+      document.querySelectorAll('.scroll-type-trigger').forEach(element => {
+        element.classList.add('in-view', 'typed-in');
+      });
     }
   }
   
-  // ============= ENHANCED BUTTON ANIMATIONS =============
+  // ============= PRECISE BUTTON ANIMATIONS =============
   
   function initButtonAnimations() {
-    const buttons = document.querySelectorAll('.elementor-button');
+    // Target specific CTA buttons as requested
+    const targetButtons = document.querySelectorAll(`
+      .elementor-button[href*="VictoryPipsFX_free"],
+      .elementor-button[href*="VictoryPipsFX_vip"], 
+      .elementor-button[href*="stripe.com"],
+      .elementor-button:contains("Join Free Channel"),
+      .elementor-button:contains("Join VIP Channel"),
+      .elementor-button:contains("Get 12 Months"),
+      .elementor-button:contains("Buy Now")
+    `);
     
     if (prefersReducedMotion) return;
     
-    buttons.forEach((button, index) => {
-      // Each button gets independent timing (~7 seconds average)
-      const randomInterval = (Math.random() * 4000) + 5000; // 5-9 seconds
-      const randomDelay = index * 300; // Stagger initial starts
+    // Enhanced selector to catch all CTA buttons
+    const allCTAButtons = Array.from(document.querySelectorAll('.elementor-button')).filter(button => {
+      const text = button.textContent.toLowerCase();
+      const href = button.href || '';
+      return (
+        text.includes('join free') ||
+        text.includes('join vip') || 
+        text.includes('buy now') ||
+        text.includes('get 12 months') ||
+        text.includes('special promo') ||
+        href.includes('VictoryPipsFX') ||
+        href.includes('stripe.com')
+      );
+    });
+    
+    allCTAButtons.forEach((button, index) => {
+      // Exactly 7 seconds per button (no randomization for precision)
+      const shakeInterval = 7000; // Exactly 7 seconds
+      const initialDelay = index * 500; // Stagger starts to avoid sync
       
       setTimeout(() => {
         setInterval(() => {
-          // Only animate visible buttons that aren't being hovered
+          // Check visibility and interaction state
           const rect = button.getBoundingClientRect();
-          const isVisible = rect.top >= 0 && rect.left >= 0 && 
-                           rect.bottom <= window.innerHeight && 
-                           rect.right <= window.innerWidth;
+          const isVisible = rect.top >= -100 && rect.left >= -100 && 
+                           rect.bottom <= window.innerHeight + 100 && 
+                           rect.right <= window.innerWidth + 100;
           
-          if (isVisible && !button.matches(':hover') && !button.matches(':focus')) {
+          if (isVisible && !button.matches(':hover') && !button.matches(':focus') && !button.matches(':active')) {
             button.classList.add('auto-shake');
             
-            // Remove after animation completes
+            // Remove class after animation duration
             setTimeout(() => {
               button.classList.remove('auto-shake');
             }, 800);
           }
-        }, randomInterval);
-      }, randomDelay);
+        }, shakeInterval);
+      }, initialDelay);
+      
+      // Add data attribute to track which buttons are animated
+      button.dataset.shakeEnabled = 'true';
     });
+    
+    console.log(`Initialized shake animations for ${allCTAButtons.length} CTA buttons`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
