@@ -3591,32 +3591,32 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       
       // This is handled in the hover section above to avoid duplication
       
-      // DIRECT STYLE shake - guaranteed to work
-      function directShake(element) {
-        console.log(`🚀 DIRECT SHAKE: ${element.textContent.trim().substring(0, 30)}`);
+      // HEAVY SHAKE - much more dramatic movement
+      function heavyShake(element) {
+        console.log(`💥 HEAVY SHAKE: ${element.textContent.trim().substring(0, 30)}`);
         
         const originalTransform = element.style.transform || '';
-        const shakePositions = [0, -3, 3, -2, 2, -1, 1, 0];
+        const heavyShakePositions = [0, -8, 8, -6, 6, -8, 8, -4, 4, -6, 6, -2, 2, 0];
         let position = 0;
         
         const shakeInterval = setInterval(() => {
-          if (position < shakePositions.length) {
-            element.style.transform = `translateX(${shakePositions[position]}px)`;
+          if (position < heavyShakePositions.length) {
+            element.style.transform = `translateX(${heavyShakePositions[position]}px)`;
             position++;
           } else {
             element.style.transform = originalTransform;
             clearInterval(shakeInterval);
           }
-        }, 80);
+        }, 60); // Faster animation for more dramatic effect
       }
       
-      // Hover shake using direct style manipulation
+      // Heavy hover shake
       button.addEventListener('mouseenter', () => {
-        console.log(`🎯 HOVER DETECTED: ${button.textContent.trim().substring(0, 30)}`);
-        directShake(button);
+        console.log(`🎯 HOVER HEAVY SHAKE: ${button.textContent.trim().substring(0, 30)}`);
+        heavyShake(button);
       });
       
-      // Auto shake at intervals
+      // Auto heavy shake every 5 seconds for ALL buttons
       setTimeout(() => {
         setInterval(() => {
           const rect = button.getBoundingClientRect();
@@ -3625,15 +3625,15 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
                            rect.right <= window.innerWidth + 100;
           
           if (isVisible && !button.matches(':hover')) {
-            directShake(button);
+            heavyShake(button);
           }
-        }, isJoinFreeButton ? 3000 : 5000);
-      }, index * 150);
+        }, 5000); // 5 seconds for all buttons as requested
+      }, index * 200);
       
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`ENHANCED: Initialized shake animations for ${allButtons.length} buttons total (${joinFreeButtons.length} JOIN FREE buttons shake every 3s, others every 5s)`);
+    console.log(`🔥 HEAVY SHAKE INITIALIZED: ${allButtons.length} buttons total - ALL buttons shake HEAVY every 5 seconds + hover`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
