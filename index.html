@@ -3472,7 +3472,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         
         // JavaScript-powered breathing effect
         let breathDirection = 1; // 1 for brightening, -1 for dimming
-        let breathBrightness = 0.05; // Start at 5%
+        let breathBrightness = 0.20; // Start at 20%
         
         function breathe() {
           if (breathDirection === 1) {
@@ -3482,7 +3482,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             }
           } else {
             breathBrightness -= 0.03; // Decrease brightness
-            if (breathBrightness <= 0.05) { // Reached 5%
+            if (breathBrightness <= 0.20) { // Reached 20%
               breathDirection = 1; // Start brightening
             }
           }
