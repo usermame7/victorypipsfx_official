@@ -349,6 +349,23 @@ input:focus, textarea:focus, select:focus {
   }
 }
 
+/* Specific testimonial typing setup */
+.testimonial-typing {
+  min-height: 1.2em;
+}
+
+/* Enhanced button targeting for all types */
+a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+a[href*="telegram"].auto-shake, 
+a[href*="VictoryPipsFX"].auto-shake,
+a[href*="telegram"].hover-shake,
+a[href*="VictoryPipsFX"].hover-shake {
+  animation: subtleShake 0.8s ease-in-out;
+}
+
 /* Testimonial typing setup */
 .testimonial-text {
   opacity: 0;
@@ -3315,7 +3332,60 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     }
   }
   
-  // No testimonial typing - removed per user request
+  // Fast typing for specific testimonials only
+  function initSpecificTestimonialTyping() {
+    // Target the two specific testimonial texts
+    const targetTexts = [
+      "VictoryPips Fx signals channel has completely transformed my trading experience. The signals are incredibly accurate, after backtesting their trades for the past 4 months, i have found that their success rate is around 85%.",
+      "Amazing channel! Within 3 months I have walked the path from being a beginner to becoming a profitable and financially free forex trader. I already have doubled my account following their analysis and set ups! Best forex channel in the space!"
+    ];
+    
+    // Find all text elements on the page
+    const allTextElements = document.querySelectorAll('.elementor-widget-text-editor .elementor-widget-container');
+    
+    allTextElements.forEach((element, index) => {
+      const text = element.textContent.trim().replace(/[""]/g, '"'); // Normalize quotes
+      
+      // Check if this element contains one of our target texts
+      const matchingText = targetTexts.find(targetText => 
+        text.includes(targetText) || targetText.includes(text.substring(0, 50))
+      );
+      
+      if (matchingText) {
+        element.classList.add('testimonial-typing');
+        
+        if (!prefersReducedMotion) {
+          // Stagger the start times
+          const delay = 1000 + (index * 800);
+          setTimeout(() => {
+            fastTypeTestimonial(element, text);
+          }, delay);
+        }
+      }
+    });
+  }
+  
+  // Fast typing function specifically for testimonials
+  function fastTypeTestimonial(element, text) {
+    if (prefersReducedMotion) {
+      element.textContent = text;
+      return;
+    }
+    
+    let i = 0;
+    element.textContent = '';
+    
+    function typeCharacter() {
+      if (i < text.length) {
+        element.textContent += text.charAt(i);
+        i++;
+        // Fast typing: 40ms per character
+        setTimeout(typeCharacter, 40);
+      }
+    }
+    
+    typeCharacter();
+  }
   
   // Typing functions removed per user request
   
@@ -3326,10 +3396,19 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
   function initButtonAnimations() {
     if (prefersReducedMotion) return;
     
-    // Find ALL buttons (not just filtered ones)
-    const allButtons = document.querySelectorAll('.elementor-button');
+    // Find ALL buttons including JOIN FREE CHANNEL specifically
+    const allButtons = document.querySelectorAll('.elementor-button, a[href*="VictoryPipsFX"], a[href*="telegram"]');
     
-    allButtons.forEach((button, index) => {
+    // Also specifically target JOIN FREE CHANNEL buttons by text content
+    const additionalButtons = Array.from(document.querySelectorAll('a, button')).filter(btn => {
+      const text = btn.textContent.toLowerCase();
+      return text.includes('join free') || text.includes('free channel');
+    });
+    
+    // Combine all buttons and remove duplicates
+    const uniqueButtons = [...new Set([...Array.from(allButtons), ...additionalButtons])];
+    
+    uniqueButtons.forEach((button, index) => {
       // Every 5 seconds shake for all buttons
       const shakeInterval = 5000; // 5 seconds as requested
       const initialDelay = index * 200; // Stagger starts slightly
@@ -3367,7 +3446,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`Initialized shake animations for ${allButtons.length} buttons (5 sec intervals + hover)`);
+    console.log(`Initialized shake animations for ${uniqueButtons.length} buttons including JOIN FREE CHANNEL (5 sec intervals + hover)`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
@@ -3460,9 +3539,10 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     enhanceVideoPopups();
     enhanceAccessibility();
     
-    // Initialize only glow effect and button animations
+    // Initialize glow effect, specific testimonial typing, and button animations
     setTimeout(() => {
       initHeroGlow();
+      initSpecificTestimonialTyping();
       initButtonAnimations();
     }, 100);
   }
