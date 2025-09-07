@@ -332,19 +332,53 @@ input:focus, textarea:focus, select:focus {
   transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
-/* Special emphasis for "FOR FREE" - clear, noticeable highlight */
-.hero-emphasis.emphasized {
-  animation: emphasizeText 1.2s ease-out;
+/* Enhanced glowing effect for "For Free" */
+.for-free-glow {
   color: #3AEDB8 !important;
-  text-shadow: 0 0 15px rgba(58, 237, 184, 0.7);
+  font-weight: bold !important;
+  text-shadow: 0 0 10px rgba(58, 237, 184, 0.6);
+  transition: all 0.3s ease;
 }
 
-@keyframes emphasizeText {
-  0% { transform: scale(1) translateZ(0); text-shadow: 0 0 5px rgba(58, 237, 184, 0.3); }
-  20% { transform: scale(1.05) translateZ(0); text-shadow: 0 0 25px rgba(58, 237, 184, 1); }
-  40% { transform: scale(1.08) translateZ(0); text-shadow: 0 0 30px rgba(58, 237, 184, 0.9); }
-  60% { transform: scale(1.05) translateZ(0); text-shadow: 0 0 20px rgba(58, 237, 184, 0.8); }
-  100% { transform: scale(1) translateZ(0); text-shadow: 0 0 15px rgba(58, 237, 184, 0.7); }
+.for-free-glow.emphasized {
+  animation: enhancedGlow 2s ease-out;
+  color: #3AEDB8 !important;
+  text-shadow: 0 0 25px rgba(58, 237, 184, 1), 0 0 35px rgba(58, 237, 184, 0.8), 0 0 45px rgba(58, 237, 184, 0.6);
+}
+
+@keyframes enhancedGlow {
+  0% { 
+    transform: scale(1) translateZ(0);
+    text-shadow: 0 0 10px rgba(58, 237, 184, 0.6);
+  }
+  25% { 
+    transform: scale(1.1) translateZ(0);
+    text-shadow: 0 0 30px rgba(58, 237, 184, 1), 0 0 40px rgba(58, 237, 184, 0.9), 0 0 50px rgba(58, 237, 184, 0.7);
+  }
+  50% { 
+    transform: scale(1.15) translateZ(0);
+    text-shadow: 0 0 35px rgba(58, 237, 184, 1), 0 0 45px rgba(58, 237, 184, 1), 0 0 60px rgba(58, 237, 184, 0.8);
+  }
+  75% { 
+    transform: scale(1.08) translateZ(0);
+    text-shadow: 0 0 30px rgba(58, 237, 184, 0.9), 0 0 40px rgba(58, 237, 184, 0.8), 0 0 50px rgba(58, 237, 184, 0.7);
+  }
+  100% { 
+    transform: scale(1) translateZ(0);
+    text-shadow: 0 0 25px rgba(58, 237, 184, 1), 0 0 35px rgba(58, 237, 184, 0.8), 0 0 45px rgba(58, 237, 184, 0.6);
+  }
+}
+
+/* Typing cursor animation */
+.typing-cursor {
+  animation: blink 1s infinite;
+  color: #3AEDB8;
+  font-weight: bold;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
 }
 
 /* Testimonial typing setup */
@@ -3283,52 +3317,78 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     typeWriter();
   }
   
-  // Natural hero text typing effect
+  // Fast hero text typing effect with character-by-character
   function initHeroTyping() {
-    const heroText = document.getElementById('hero-text');
-    const forFreeText = document.getElementById('for-free-text');
-    const cursor = document.getElementById('hero-cursor');
+    // Find hero text - try multiple selectors
+    let heroElement = document.getElementById('hero-text');
     
-    if (!heroText || prefersReducedMotion) {
-      if (heroText) {
-        heroText.querySelectorAll('span').forEach(span => span.classList.add('typed'));
-        if (forFreeText) forFreeText.classList.add('emphasized');
-        if (cursor) cursor.style.display = 'none';
+    // If no specific hero-text ID, find the main headline
+    if (!heroElement) {
+      const possibleSelectors = [
+        '.elementor-heading-title:first-of-type',
+        'h1.elementor-heading-title',
+        '.elementor-widget-heading h1',
+        '.elementor-widget-heading .elementor-heading-title'
+      ];
+      
+      for (const selector of possibleSelectors) {
+        const element = document.querySelector(selector);
+        if (element && element.textContent.toLowerCase().includes('trading ideas')) {
+          heroElement = element;
+          break;
+        }
       }
+    }
+    
+    if (!heroElement || prefersReducedMotion) {
       return;
     }
     
-    // Natural typing: complete in ~3-4 seconds for readability
-    const fullText = "Trading Ideas and Analysis from a Team of Professional Traders FOR FREE";
-    const spans = heroText.querySelectorAll('span:not(.typing-cursor)');
-    let currentSpan = 0;
+    const originalText = heroElement.textContent.trim();
+    const text = "Trading Ideas and Analysis from a Team of Professional Traders For Free";
     
-    function typeNextSpan() {
-      if (currentSpan < spans.length) {
-        const span = spans[currentSpan];
-        span.classList.add('typed');
+    // Clear and setup for typing
+    heroElement.innerHTML = '<span class="typing-cursor">|</span>';
+    heroElement.style.minHeight = heroElement.offsetHeight + 'px';
+    
+    let i = 0;
+    const cursor = heroElement.querySelector('.typing-cursor');
+    
+    function typeCharacter() {
+      if (i < text.length) {
+        const char = text.charAt(i);
         
-        // Special handling for "FOR FREE" - highlight at the end
-        if (span.id === 'for-free-text') {
+        // Check if we're at "For Free"
+        if (text.substring(i).toLowerCase().startsWith('for free')) {
+          // Insert the "For Free" as a special span for glow effect
+          const forFreeSpan = document.createElement('span');
+          forFreeSpan.className = 'hero-emphasis for-free-glow';
+          forFreeSpan.textContent = 'For Free';
+          heroElement.insertBefore(forFreeSpan, cursor);
+          i += 8; // Skip "For Free" characters
+          
+          // Add emphasis effect after a brief pause
           setTimeout(() => {
-            span.classList.add('emphasized');
-            if (cursor) cursor.style.display = 'none';
-          }, 200);
+            forFreeSpan.classList.add('emphasized');
+            cursor.style.display = 'none';
+          }, 300);
         } else {
-          // Natural timing: 300-500ms between words for human-like pace
-          const delay = 350 + (Math.random() * 150); // 350-500ms variation
-          setTimeout(typeNextSpan, delay);
+          // Regular character typing
+          const textNode = document.createTextNode(char);
+          heroElement.insertBefore(textNode, cursor);
+          i++;
+          
+          // Faster typing: 60ms per character
+          setTimeout(typeCharacter, 60);
         }
-        
-        currentSpan++;
       }
     }
     
-    // Start typing after page load
-    setTimeout(typeNextSpan, 800);
+    // Start typing quickly
+    setTimeout(typeCharacter, 500);
   }
   
-  // Natural testimonial typing effects 
+  // Fast testimonial typing effects 
   function initTestimonialTyping() {
     // Find testimonial sections
     const testimonialSections = document.querySelectorAll('.tsti-wrrpr-left, .tsti-wrrpr-right');
@@ -3341,12 +3401,12 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           textElement.classList.add('testimonial-text');
           
           if (!prefersReducedMotion) {
-            // Start after hero completes, staggered naturally
-            const delay = 4500 + (index * 800); // Wait for hero to finish
+            // Start after hero completes, with faster staggering
+            const delay = 2500 + (index * 500); // Faster start after hero
             setTimeout(() => {
               textElement.classList.add('typing-active');
-              // Natural typing: complete in ~2-3 seconds
-              naturalTypeText(textElement, text, 90, 2800);
+              // Faster typing: complete in ~1.5 seconds
+              fastTypeText(textElement, text, 60, 1800);
             }, delay);
           } else {
             textElement.classList.add('typing-active');
@@ -3356,16 +3416,16 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
     });
   }
   
-  // Natural typing function for testimonials and sections
-  function naturalTypeText(element, text, baseSpeed = 80, maxDuration = 2500) {
+  // Fast typing function for testimonials and sections
+  function fastTypeText(element, text, baseSpeed = 50, maxDuration = 1500) {
     if (prefersReducedMotion) {
       element.textContent = text;
       return;
     }
     
     const totalChars = text.length;
-    // Natural typing: 80-120ms per character with slight variations
-    const speed = Math.max(baseSpeed, maxDuration / totalChars);
+    // Faster typing: 50ms per character
+    const speed = Math.min(baseSpeed, maxDuration / totalChars);
     let i = 0;
     element.textContent = '';
     
@@ -3374,21 +3434,21 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         element.textContent += text.charAt(i);
         i++;
         
-        // Add slight variations for natural feel
-        const variation = Math.random() * 40 - 20; // ±20ms variation
-        const naturalSpeed = speed + variation;
+        // Minimal variation for speed while keeping natural feel
+        const variation = Math.random() * 20 - 10; // ±10ms variation
+        const typingSpeed = Math.max(30, speed + variation);
         
-        // Pause slightly after punctuation for natural rhythm
+        // Brief pause after punctuation
         const char = text.charAt(i-1);
-        const pauseAfterPunctuation = (char === '.' || char === ',' || char === '!') ? 150 : 0;
+        const pauseAfterPunctuation = (char === '.' || char === ',' || char === '!') ? 100 : 0;
         
-        setTimeout(typeWriter, Math.max(50, naturalSpeed + pauseAfterPunctuation));
+        setTimeout(typeWriter, typingSpeed + pauseAfterPunctuation);
       }
     }
     typeWriter();
   }
   
-  // Natural scroll-triggered typing for landing page content
+  // Fast scroll-triggered typing for landing page content
   function initScrollTyping() {
     // Target key landing page content - focus on main sections
     const textElements = document.querySelectorAll(`
@@ -3405,7 +3465,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       // Skip testimonials (handled separately) and very short text
       const text = element.textContent.trim();
       const isTestimonial = text.startsWith('"') || element.closest('.tsti-wrrpr-left, .tsti-wrrpr-right');
-      const isHeroText = element.id === 'hero-text' || element.closest('#hero-text');
+      const isHeroText = element.textContent.toLowerCase().includes('trading ideas') || element.closest('#hero-text');
       const isNavigationOrFooter = element.closest('nav, header, footer, .elementor-nav-menu');
       
       if (!isTestimonial && !isHeroText && !isNavigationOrFooter && text.length > 10) {
@@ -3420,15 +3480,15 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             entry.target.classList.add('in-view', 'typed-in');
             
             const text = entry.target.textContent.trim();
-            // Natural typing for landing page content
+            // Faster typing for all content
             setTimeout(() => {
-              // Adjust speed based on text length - headers vs paragraphs
+              // Faster speeds for all text
               const isHeading = entry.target.tagName.startsWith('H');
-              const speed = isHeading ? 120 : 90; // Slower for headings, faster for body text
-              const maxDuration = isHeading ? 2000 : 2500;
+              const speed = isHeading ? 70 : 50; // Faster for both headings and body text
+              const maxDuration = isHeading ? 1200 : 1500;
               
-              naturalTypeText(entry.target, text, speed, maxDuration);
-            }, 200);
+              fastTypeText(entry.target, text, speed, maxDuration);
+            }, 100);
           }
         });
       }, { threshold: 0.3 });
