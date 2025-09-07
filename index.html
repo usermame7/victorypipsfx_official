@@ -438,50 +438,38 @@ a[href*="telegram"], a[href*="VictoryPipsFX"], .elementor-button {
   transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-/* FIXED: Strong shake animations that actually work */
-.auto-shake,
-.hover-shake,
-.elementor-button.auto-shake,
-.elementor-button.hover-shake,
-a.auto-shake,
-a.hover-shake {
-  animation: strongShake 0.8s ease-in-out !important;
-  transform-origin: center center !important;
-  will-change: transform !important;
+/* BULLETPROOF: Shake animations using margin instead of transform */
+.shake-active {
+  animation: bulletproofShake 0.6s linear !important;
 }
 
-/* Strong visible shake animation */
-@keyframes strongShake {
-  0%, 100% { 
-    transform: translate(0, 0) !important; 
-  }
-  10% { 
-    transform: translate(-4px, -2px) !important; 
-  }
-  20% { 
-    transform: translate(4px, 2px) !important; 
-  }
-  30% { 
-    transform: translate(-3px, 3px) !important; 
-  }
-  40% { 
-    transform: translate(3px, -3px) !important; 
-  }
-  50% { 
-    transform: translate(-2px, 4px) !important; 
-  }
-  60% { 
-    transform: translate(2px, -4px) !important; 
-  }
-  70% { 
-    transform: translate(-3px, -2px) !important; 
-  }
-  80% { 
-    transform: translate(3px, 2px) !important; 
-  }
-  90% { 
-    transform: translate(-1px, -1px) !important; 
-  }
+@keyframes bulletproofShake {
+  0% { margin-left: 0px; }
+  12.5% { margin-left: -6px; }
+  25% { margin-left: 6px; }
+  37.5% { margin-left: -4px; }
+  50% { margin-left: 4px; }
+  62.5% { margin-left: -2px; }
+  75% { margin-left: 2px; }
+  87.5% { margin-left: -1px; }
+  100% { margin-left: 0px; }
+}
+
+/* Alternative transform-based shake for modern browsers */
+.shake-transform {
+  animation: modernShake 0.6s ease-in-out !important;
+  transform-origin: center !important;
+}
+
+@keyframes modernShake {
+  0%, 100% { transform: translateX(0) !important; }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-6px) !important; }
+  20%, 40%, 60%, 80% { transform: translateX(6px) !important; }
+}
+
+/* Ensure no conflicts with existing transforms */
+.auto-shake, .hover-shake {
+  position: relative !important;
 }
 
 /* Testimonial typing setup */
@@ -3601,42 +3589,46 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       const shakeInterval = isJoinFreeButton ? 3000 : 5000;
       const initialDelay = index * 150; // Stagger starts
       
-      // Auto shake at specified intervals
+      // This is handled in the hover section above to avoid duplication
+      
+      // DIRECT STYLE shake - guaranteed to work
+      function directShake(element) {
+        console.log(`🚀 DIRECT SHAKE: ${element.textContent.trim().substring(0, 30)}`);
+        
+        const originalTransform = element.style.transform || '';
+        const shakePositions = [0, -3, 3, -2, 2, -1, 1, 0];
+        let position = 0;
+        
+        const shakeInterval = setInterval(() => {
+          if (position < shakePositions.length) {
+            element.style.transform = `translateX(${shakePositions[position]}px)`;
+            position++;
+          } else {
+            element.style.transform = originalTransform;
+            clearInterval(shakeInterval);
+          }
+        }, 80);
+      }
+      
+      // Hover shake using direct style manipulation
+      button.addEventListener('mouseenter', () => {
+        console.log(`🎯 HOVER DETECTED: ${button.textContent.trim().substring(0, 30)}`);
+        directShake(button);
+      });
+      
+      // Auto shake at intervals
       setTimeout(() => {
         setInterval(() => {
-          // Check visibility and interaction state
           const rect = button.getBoundingClientRect();
           const isVisible = rect.top >= -100 && rect.left >= -100 && 
                            rect.bottom <= window.innerHeight + 100 && 
                            rect.right <= window.innerWidth + 100;
           
-          if (isVisible && !button.matches(':hover') && !button.matches(':focus') && !button.matches(':active')) {
-            button.classList.add('auto-shake');
-            
-            setTimeout(() => {
-              button.classList.remove('auto-shake');
-            }, 800);
+          if (isVisible && !button.matches(':hover')) {
+            directShake(button);
           }
-        }, shakeInterval);
-      }, initialDelay);
-      
-      // Add hover shake effect with enhanced detection
-      button.addEventListener('mouseenter', () => {
-        console.log(`Hover detected on button: ${button.textContent.trim().substring(0, 30)}`);
-        if (!button.classList.contains('auto-shake')) {
-          button.classList.add('hover-shake');
-          console.log(`Added hover-shake class to: ${button.textContent.trim().substring(0, 30)}`);
-          
-          setTimeout(() => {
-            button.classList.remove('hover-shake');
-          }, 800); // Increased duration for better visibility
-        }
-      });
-      
-      // Also add mouseleave to ensure clean state
-      button.addEventListener('mouseleave', () => {
-        button.classList.remove('hover-shake');
-      });
+        }, isJoinFreeButton ? 3000 : 5000);
+      }, index * 150);
       
       button.dataset.shakeEnabled = 'true';
     });
