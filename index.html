@@ -3593,16 +3593,18 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       
       // CRAZY VIBRATING SHAKE - multi-directional intense vibration
       function heavyShake(element) {
-        console.log(`🌪️💥 MASSIVE VIBRATING SHAKE: ${element.textContent.trim().substring(0, 30)}`);
+        console.log(`🌪️💥🔥 ULTRA WILD SHAKE: ${element.textContent.trim().substring(0, 30)}`);
         
         const originalTransform = element.style.transform || '';
         const crazyVibratePositions = [
           { x: 0, y: 0 },
-          { x: -12, y: 8 }, { x: 12, y: -8 }, { x: -8, y: 12 }, { x: 8, y: -12 },
-          { x: -15, y: -5 }, { x: 15, y: 5 }, { x: -5, y: -15 }, { x: 5, y: 15 },
-          { x: -10, y: -10 }, { x: 10, y: 10 }, { x: -8, y: 4 }, { x: 8, y: -4 },
-          { x: -4, y: 8 }, { x: 4, y: -8 }, { x: -12, y: -12 }, { x: 12, y: 12 },
-          { x: -6, y: 6 }, { x: 6, y: -6 }, { x: 0, y: 0 }
+          { x: -25, y: 18 }, { x: 25, y: -18 }, { x: -18, y: 25 }, { x: 18, y: -25 },
+          { x: -30, y: -10 }, { x: 30, y: 10 }, { x: -10, y: -30 }, { x: 10, y: 30 },
+          { x: -22, y: -22 }, { x: 22, y: 22 }, { x: -20, y: 8 }, { x: 20, y: -8 },
+          { x: -8, y: 20 }, { x: 8, y: -20 }, { x: -28, y: -28 }, { x: 28, y: 28 },
+          { x: -15, y: 15 }, { x: 15, y: -15 }, { x: -35, y: 0 }, { x: 35, y: 0 },
+          { x: 0, y: -35 }, { x: 0, y: 35 }, { x: -32, y: 16 }, { x: 32, y: -16 },
+          { x: -16, y: 32 }, { x: 16, y: -32 }, { x: 0, y: 0 }
         ];
         let position = 0;
         
@@ -3615,12 +3617,12 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
             element.style.transform = originalTransform;
             clearInterval(shakeInterval);
           }
-        }, 35); // Very fast for intense vibration effect
+        }, 25); // Ultra fast for maximum intensity
       }
       
       // Crazy hover vibration
       button.addEventListener('mouseenter', () => {
-        console.log(`🌪️💥 HOVER MASSIVE VIBRATION: ${button.textContent.trim().substring(0, 30)}`);
+        console.log(`🌪️💥🔥 HOVER ULTRA WILD: ${button.textContent.trim().substring(0, 30)}`);
         heavyShake(button);
       });
       
@@ -3641,7 +3643,7 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
       button.dataset.shakeEnabled = 'true';
     });
     
-    console.log(`🌪️ MASSIVE VIBRATING SHAKE INITIALIZED: ${allButtons.length} buttons total with 📱 Telegram icons - MASSIVE vibrate every 5 seconds + hover`);
+    console.log(`🌪️💥🔥 ULTRA WILD SHAKE INITIALIZED: ${allButtons.length} buttons total with 📱 Telegram icons - ULTRA WILD vibrate every 5 seconds + hover`);
   }
   
   // ============= VIDEO POPUP ERROR HANDLING =============
