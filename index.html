@@ -3473,17 +3473,17 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
         
         // JavaScript-powered breathing effect
         let breathDirection = 1; // 1 for brightening, -1 for dimming
-        let breathBrightness = 0.20; // Start at 20%
+        let breathBrightness = 0.40; // Start at 40%
         
         function breathe() {
           if (breathDirection === 1) {
-            breathBrightness += 0.03; // Increase brightness
+            breathBrightness += 0.02; // Increase brightness slower
             if (breathBrightness >= 0.8) { // Reached 80%
               breathDirection = -1; // Start dimming
             }
           } else {
-            breathBrightness -= 0.03; // Decrease brightness
-            if (breathBrightness <= 0.20) { // Reached 20%
+            breathBrightness -= 0.02; // Decrease brightness slower
+            if (breathBrightness <= 0.40) { // Reached 40%
               breathDirection = 1; // Start brightening
             }
           }
@@ -3494,8 +3494,8 @@ var ElementorProFrontendConfig = {"ajaxurl":"\/wp-admin\/admin-ajax.php","nonce"
           console.log(`💫 BREATHING: ${Math.round(breathBrightness * 100)}%`);
         }
         
-        // Start breathing effect at 60ms intervals for smooth animation
-        setInterval(breathe, 60);
+        // Start breathing effect at 150ms intervals for slower, calmer breathing
+        setInterval(breathe, 150);
         
         console.log('✨ JAVASCRIPT BREATHING EFFECT ACTIVATED!');
       }
